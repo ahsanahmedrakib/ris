@@ -19,6 +19,7 @@ class FeeStructure extends Model
         'fee_type',
         'amount',
         'description',
+        'group_key',
         'due_date',
     ];
 

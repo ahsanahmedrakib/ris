@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\FeeStatus;
+use App\Enums\FeeType;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\ClassRoom;
@@ -16,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class FeeController extends Controller
@@ -40,11 +42,32 @@ class FeeController extends Controller
     public function structures(): View
     {
         $structures = FeeStructure::with(['classRoom', 'academicYear'])->latest()->get();
+
+        // Rows that share a group key were created from the "সকল শ্রেণি" option
+        // and represent one schedule applied to several classes, so they are
+        // collapsed into a single table row. Rows without a key are one class's
+        // schedule on their own.
+        $rows = collect();
+
+        $structures
+            ->groupBy(fn (FeeStructure $structure) => $structure->group_key ?? 'class_'.$structure->id)
+            ->each(function ($group) use (&$rows): void {
+                $representative = $group->first();
+
+                $rows->push([
+                    'representative' => $representative,
+                    'class_count' => $group->pluck('class_id')->unique()->count(),
+                    'items' => $group
+                        ->unique(fn (FeeStructure $structure) => $structure->fee_type.'|'.$structure->amount.'|'.$structure->description)
+                        ->values(),
+                ]);
+            });
+
         $classes = ClassRoom::get();
         $currentSessionYear = AcademicYear::currentSession();
         $academicYears = AcademicYear::forSessionDropdown();
 
-        return view('admin.fees.structures', compact('structures', 'classes', 'academicYears', 'currentSessionYear'));
+        return view('admin.fees.structures', compact('rows', 'classes', 'academicYears', 'currentSessionYear'));
     }
 
     public function storeStructure(Request $request): RedirectResponse
@@ -67,14 +90,25 @@ class FeeController extends Controller
 
         try {
             DB::transaction(function () use ($validated): void {
-                foreach ($validated['items'] as $item) {
-                    FeeStructure::create([
-                        'class_id' => $validated['class_id'],
-                        'academic_year_id' => $validated['academic_year_id'],
-                        'fee_type' => $item['fee_type'],
-                        'amount' => $item['amount'],
-                        'description' => $item['description'] ?? null,
-                    ]);
+                $isAllClasses = $validated['class_id'] === 'all';
+
+                $classIds = $isAllClasses
+                    ? ClassRoom::pluck('id')->all()
+                    : [$validated['class_id']];
+
+                $groupKey = $isAllClasses ? (string) Str::uuid() : null;
+
+                foreach ($classIds as $classId) {
+                    foreach ($validated['items'] as $item) {
+                        FeeStructure::create([
+                            'class_id' => $classId,
+                            'academic_year_id' => $validated['academic_year_id'],
+                            'fee_type' => $item['fee_type'],
+                            'amount' => $item['amount'],
+                            'description' => $item['description'] ?? null,
+                            'group_key' => $groupKey,
+                        ]);
+                    }
                 }
             });
 
@@ -88,24 +122,85 @@ class FeeController extends Controller
 
     public function editStructure(FeeStructure $feeStructure): JsonResponse
     {
+        $items = FeeStructure::where('class_id', $feeStructure->class_id)
+            ->where('academic_year_id', $feeStructure->academic_year_id)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (FeeStructure $item): array => [
+                'id' => $item->id,
+                'fee_type' => $item->fee_type,
+                'amount' => $item->amount,
+                'description' => $item->description,
+            ])
+            ->values();
+
         return response()->json([
             'id' => $feeStructure->id,
-            'class_id' => $feeStructure->class_id,
+            'class_id' => $feeStructure->group_key !== null ? 'all' : $feeStructure->class_id,
             'academic_year_id' => $feeStructure->academic_year_id,
-            'fee_type' => $feeStructure->fee_type,
-            'amount' => $feeStructure->amount,
-            'description' => $feeStructure->description,
+            'items' => $items,
         ]);
     }
 
     public function updateStructure(Request $request, FeeStructure $feeStructure): RedirectResponse
     {
-        $request->merge(['amount' => $this->normalizeAmount($request->input('amount'))]);
+        // Amounts may be typed with Bengali digits (e.g. ২০০০), so fold them to
+        // ASCII before the numeric rule runs.
+        $request->merge([
+            'items' => collect($request->input('items', []))
+                ->map(function ($item) {
+                    if (is_array($item) && array_key_exists('amount', $item)) {
+                        $item['amount'] = $this->normalizeAmount($item['amount']);
+                    }
 
-        $validated = $request->validate($this->structureRules(), $this->structureMessages());
+                    return $item;
+                })
+                ->all(),
+        ]);
+
+        $validated = $request->validate($this->updateStructureRules(), $this->structureMessages());
 
         try {
-            $feeStructure->update($validated);
+            DB::transaction(function () use ($validated, $feeStructure): void {
+                $targetYearId = (int) $validated['academic_year_id'];
+                $sourceYearId = (int) $feeStructure->academic_year_id;
+
+                if ($validated['class_id'] === 'all') {
+                    // A batch edit applies the submitted list to every class
+                    // that still belongs to the group. Classes edited on their
+                    // own have left the group (they carry no group key) and are
+                    // deliberately left untouched.
+                    $groupKey = $feeStructure->group_key;
+
+                    $classIds = $groupKey
+                        ? FeeStructure::where('group_key', $groupKey)
+                            ->pluck('class_id')
+                            ->unique()
+                            ->values()
+                            ->all()
+                        : [$feeStructure->class_id];
+
+                    foreach ($classIds as $classId) {
+                        $this->syncClassFeeItems(
+                            (int) $classId,
+                            (int) $classId,
+                            $sourceYearId,
+                            $targetYearId,
+                            $validated['items'],
+                            $groupKey,
+                        );
+                    }
+                } else {
+                    $this->syncClassFeeItems(
+                        (int) $feeStructure->class_id,
+                        (int) $validated['class_id'],
+                        $sourceYearId,
+                        $targetYearId,
+                        $validated['items'],
+                        null,
+                    );
+                }
+            });
 
             return redirect()->route('admin.fees.structures')
                 ->with('success', 'ফি কাঠামো সফলভাবে হালনাগাদ হয়েছে।');
@@ -118,7 +213,11 @@ class FeeController extends Controller
     public function destroyStructure(FeeStructure $feeStructure): RedirectResponse
     {
         try {
-            $feeStructure->delete();
+            if ($feeStructure->group_key) {
+                FeeStructure::where('group_key', $feeStructure->group_key)->delete();
+            } else {
+                $feeStructure->delete();
+            }
 
             return redirect()->route('admin.fees.structures')
                 ->with('success', 'ফি কাঠামো সফলভাবে মুছে ফেলা হয়েছে।');
@@ -271,6 +370,71 @@ class FeeController extends Controller
     }
 
     /**
+     * Bring one class's fee schedule in line with the submitted item list.
+     *
+     * Rows are matched by their posted id first (the class the edit modal was
+     * loaded from) and by fee type afterwards, so a batch received through the
+     * "সকল শ্রেণি" row updates every class in one go while row ids of the
+     * untouched classes — and with them their invoice links — are preserved.
+     */
+    private function syncClassFeeItems(
+        int $sourceClassId,
+        int $targetClassId,
+        int $sourceYearId,
+        int $targetYearId,
+        array $items,
+        ?string $groupKey,
+    ): void {
+        $scope = FeeStructure::query()
+            ->where('class_id', $sourceClassId)
+            ->where('academic_year_id', $sourceYearId);
+
+        if ($groupKey !== null) {
+            $scope->where('group_key', $groupKey);
+        }
+
+        $current = $scope->get();
+
+        $matchedIds = [];
+
+        foreach ($items as $item) {
+            $row = null;
+
+            if (filled($item['id'] ?? null)) {
+                $row = $current->firstWhere('id', (int) $item['id']);
+            }
+
+            if ($row === null) {
+                $row = $current->first(
+                    fn (FeeStructure $structure) => FeeType::normalize($structure->fee_type)
+                        === FeeType::normalize((string) $item['fee_type'])
+                );
+            }
+
+            $attributes = [
+                'class_id' => $targetClassId,
+                'academic_year_id' => $targetYearId,
+                'fee_type' => $item['fee_type'],
+                'amount' => $item['amount'],
+                'description' => $item['description'] ?? null,
+            ];
+
+            if ($row !== null) {
+                $row->update($attributes);
+                $matchedIds[] = $row->id;
+            } else {
+                FeeStructure::create($attributes);
+            }
+        }
+
+        foreach ($current as $row) {
+            if (! in_array($row->id, $matchedIds, true)) {
+                $row->delete();
+            }
+        }
+    }
+
+    /**
      * Fold Bengali (and Arabic-Indic) digits and grouping separators into a
      * plain ASCII number string so the numeric validation and column accept it.
      */
@@ -280,31 +444,54 @@ class FeeController extends Controller
     }
 
     /**
-     * @return array<string, string>
-     */
-    private function structureRules(): array
-    {
-        return [
-            'class_id' => 'required|exists:classes,id',
-            'academic_year_id' => 'required|exists:academic_years,id',
-            'fee_type' => 'required|string|max:100',
-            'amount' => 'required|numeric|min:0',
-            'description' => 'nullable|string|max:500',
-        ];
-    }
-
-    /**
      * The create form posts one class together with a repeatable list of fee
      * rows, so a whole class fee schedule is saved in a single submission.
+     * `class_id` may be `all` to seed the rows for every class at once.
      *
      * @return array<string, mixed>
      */
     private function storeStructureRules(): array
     {
         return [
-            'class_id' => 'required|exists:classes,id',
+            'class_id' => [
+                'required',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ((string) $value !== 'all' && ! ClassRoom::whereKey($value)->exists()) {
+                        $fail('নির্বাচিত শ্রেণি বিদ্যমান নেই।');
+                    }
+                },
+            ],
             'academic_year_id' => 'required|exists:academic_years,id',
             'items' => 'required|array|min:1',
+            'items.*.fee_type' => 'required|string|max:100',
+            'items.*.amount' => 'required|numeric|min:0',
+            'items.*.description' => 'nullable|string|max:500',
+        ];
+    }
+
+    /**
+     * The edit form mirrors the create form: it posts the whole class + year
+     * fee list, with `items.*.id` identifying rows that already exist so they
+     * can be updated in place while added rows are created and removed rows
+     * are deleted. `class_id` is `all` when the "সকল শ্রেণি" batch row is
+     * edited and the submitted list is then applied to every class in it.
+     *
+     * @return array<string, mixed>
+     */
+    private function updateStructureRules(): array
+    {
+        return [
+            'class_id' => [
+                'required',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ((string) $value !== 'all' && ! ClassRoom::whereKey($value)->exists()) {
+                        $fail('নির্বাচিত শ্রেণি বিদ্যমান নেই।');
+                    }
+                },
+            ],
+            'academic_year_id' => 'required|exists:academic_years,id',
+            'items' => 'required|array|min:1',
+            'items.*.id' => 'nullable|integer',
             'items.*.fee_type' => 'required|string|max:100',
             'items.*.amount' => 'required|numeric|min:0',
             'items.*.description' => 'nullable|string|max:500',

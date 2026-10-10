@@ -57,8 +57,22 @@
                                             @php
                                                 $rows = $byType->get($type['value']);
                                             @endphp
-                                            <td class="px-5 py-4 text-right {{ $rows ? 'text-gray-700' : 'text-gray-300' }}">
-                                                {{ $rows ? '৳'.\App\Support\NumberConverter::toBangla(number_format($rows->sum('amount'))) : '—' }}
+                                            <td class="px-5 py-4 text-right {{ $rows && $rows->isNotEmpty() ? 'text-gray-700' : 'text-gray-300' }}">
+                                                @if ($rows && $rows->isNotEmpty())
+                                                    @foreach ($rows as $row)
+                                                        <div class="flex items-center justify-end gap-2 {{ $loop->last ? '' : 'mb-1' }}">
+                                                            @if ($row->description)
+                                                                <span class="text-xs text-gray-400 font-normal max-w-40 truncate"
+                                                                    title="{{ $row->description }}">{{ $row->description }}</span>
+                                                            @endif
+                                                            <span class="whitespace-nowrap">
+                                                                ৳{{ \App\Support\NumberConverter::toBangla(number_format((float) $row->amount)) }}
+                                                            </span>
+                                                        </div>
+                                                    @endforeach
+                                                @else
+                                                    —
+                                                @endif
                                             </td>
                                         @endforeach
                                         <td class="px-5 py-4 text-right font-heading font-bold text-ris-primary">
