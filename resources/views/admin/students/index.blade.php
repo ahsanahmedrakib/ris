@@ -162,14 +162,6 @@
                                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                             </svg>
                                         </button>
-                                        <a href="{{ route('student.id-card', $student) }}" target="_blank"
-                                            class="p-1.5 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors"
-                                            title="ID কার্ড">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5l-2-2z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 13h3m-3 4h2m-5-4H9m2 4H7" />
-                                            </svg>
-                                        </a>
                                         <button @click="openEditModal({{ $student->id }})"
                                             class="p-1.5 rounded-lg text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors cursor-pointer"
                                             title="সম্পাদনা">
@@ -545,31 +537,6 @@
                                     <dd class="text-sm text-gray-700 whitespace-pre-wrap" x-text="viewData.address"></dd>
                                 </div>
                             </template>
-                            <div class="mt-5 pt-5 border-t border-gray-100">
-                                <h5 class="font-medium text-sm text-gray-900 mb-3">উপস্থিতি সারসংক্ষেপ</h5>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    <div class="text-center p-3 bg-emerald-50 rounded-lg">
-                                        <p class="text-2xl font-heading font-bold text-emerald-600"
-                                            x-text="viewData.attendance_summary.present"></p>
-                                        <p class="text-xs text-emerald-600 mt-1">উপস্থিত</p>
-                                    </div>
-                                    <div class="text-center p-3 bg-red-50 rounded-lg">
-                                        <p class="text-2xl font-heading font-bold text-red-600"
-                                            x-text="viewData.attendance_summary.absent"></p>
-                                        <p class="text-xs text-red-600 mt-1">অনুপস্থিত</p>
-                                    </div>
-                                    <div class="text-center p-3 bg-amber-50 rounded-lg">
-                                        <p class="text-2xl font-heading font-bold text-amber-600"
-                                            x-text="viewData.attendance_summary.late"></p>
-                                        <p class="text-xs text-amber-600 mt-1">বিলম্বিত</p>
-                                    </div>
-                                    <div class="text-center p-3 bg-gray-50 rounded-lg">
-                                        <p class="text-2xl font-heading font-bold text-gray-600"
-                                            x-text="viewData.attendance_summary.total"></p>
-                                        <p class="text-xs text-gray-600 mt-1">মোট</p>
-                                    </div>
-                                </div>
-                            </div>
                             <div class="mt-6 pt-5 border-t border-gray-100 flex justify-end gap-3">
                                 <button @click="showViewModal = false"
                                     class="px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">বন্ধ

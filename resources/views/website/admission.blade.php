@@ -1,7 +1,6 @@
 @extends('layouts.website')
 
 @section('content')
-
     {{-- Hero --}}
     <section class="relative bg-cover bg-center overflow-hidden py-16 sm:py-20"
         style="background-image: url('{{ asset('assets/banner.png') }}')">
@@ -68,7 +67,7 @@
                             </div>
                         </div>
                         <div
-                            class="w-1/2 bg-pink-700 px-4 py-3 text-right text-xs md:text-sm flex items-center justify-end">
+                            class="w-1/2 hidden bg-pink-700 px-4 py-3 text-right text-xs md:text-sm sm:flex items-center justify-end">
                             <div>
 
                             </div>
@@ -81,7 +80,8 @@
                          JS so it uses the same btn-primary classes as every other
                          success state in the project. Hidden until the store
                          returns. --}}
-                    <div id="admissionSuccess" class="hidden bg-white rounded-2xl border shadow-card px-6 py-12 text-center">
+                    <div id="admissionSuccess"
+                        class="hidden bg-white rounded-2xl border shadow-card px-6 py-12 text-center">
                         <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
                             <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -210,8 +210,8 @@
                                         <div>
                                             <label class="font-medium">২। জন্ম তারিখ ও বয়স <span
                                                     class="text-red-600">*</span></label>
-                                            <input type="text" data-date-mask name="dob" value="{{ old('dob') }}"
-                                                class="form-input">
+                                            <input type="text" data-date-mask name="dob"
+                                                value="{{ old('dob') }}" class="form-input">
                                             @error('dob')
                                                 <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                                             @enderror
@@ -381,7 +381,8 @@
                                         </div>
                                         <div>
                                             <label class="font-medium">আইনানুগ অভিভাবকের পেশা <span
-                                                    class="text-red-600">*</span></label>
+                                                    class="text-red-600">*</span><br><span
+                                                    class="text-xs font-normal invisible">(পিতা-মাতার অবর্তমানে)</span></label>
                                             <input type="text" name="legal_guardian_occupation"
                                                 value="{{ old('legal_guardian_occupation') }}" class="form-input">
                                             @error('legal_guardian_occupation')
@@ -502,7 +503,8 @@
                             {{-- Reference --}}
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-base pt-2">
                                 <div>
-                                    <label class="font-medium">রেফারেন্স(রেশমা ইন্টারন্যাশনাল স্কুল)<span class="text-red-600">*</span></label>
+                                    <label class="font-medium">রেফারেন্স(রেশমা ইন্টারন্যাশনাল স্কুল)<span
+                                            class="text-red-600">*</span></label>
                                     <input type="text" name="reference" value="{{ old('reference') }}"
                                         class="form-input">
                                     @error('reference')
@@ -560,12 +562,10 @@
                     <div id="admissionReviewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4"
                         role="dialog" aria-modal="true" aria-labelledby="admissionReviewTitle">
                         <div class="absolute inset-0 bg-black/60" data-close-review></div>
-                        <div
-                            class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
-                            <div
-                                class="gradient-logo px-6 py-4 flex items-center justify-between rounded-t-2xl shrink-0">
-                                <h3 id="admissionReviewTitle"
-                                    class="font-heading font-bold text-white text-lg">তথ্য যাচাই করুন</h3>
+                        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+                            <div class="gradient-logo px-6 py-4 flex items-center justify-between rounded-t-2xl shrink-0">
+                                <h3 id="admissionReviewTitle" class="font-heading font-bold text-white text-lg">তথ্য যাচাই
+                                    করুন</h3>
                                 <button type="button" data-close-review aria-label="বন্ধ করুন"
                                     class="text-white/80 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
                             </div>
@@ -1043,8 +1043,7 @@
                             ফি কাঠামো দেখুন
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
                                 viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M9 5l7 7-7 7" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
                         </a>
                         <p class="text-sm text-gray-500 mt-4">* ফি কাঠামো পরিবর্তনযোগ্য। বিস্তারিত জানতে যোগাযোগ করুন।</p>
@@ -1067,5 +1066,4 @@
             </div>
         </div>
     </section>
-
 @endsection

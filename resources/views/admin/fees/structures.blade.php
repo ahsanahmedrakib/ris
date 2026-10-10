@@ -5,6 +5,12 @@
 @section('content')
     <div class="space-y-6" x-data="feeStructuresApp()">
 
+        <datalist id="feeTypeOptions">
+            @foreach (\App\Enums\FeeType::cases() as $type)
+                <option value="{{ $type->label() }}"></option>
+            @endforeach
+        </datalist>
+
         {{-- Header --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -48,7 +54,9 @@
                                     {{ $structure->academicYear?->yearLabel() ?? '-' }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     @php
-                                        $feeType = \App\Enums\FeeType::tryFrom($structure->fee_type);
+                                        $feeType = \App\Enums\FeeType::tryFrom(
+                                            \App\Enums\FeeType::normalize($structure->fee_type)
+                                        );
                                     @endphp
                                     <span
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium {{ $feeType ? $feeType->color() : 'bg-gray-100 text-gray-700' }}">
@@ -191,49 +199,98 @@
                                     x-text="createErrors.academic_year_id || 'শিক্ষাবর্ষ নির্বাচন আবশ্যক।'"></p>
                             </template>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">ফি-এর ধরন <span
-                                    class="text-red-500">*</span></label>
-                            <select name="fee_type" x-model="createForm.fee_type"
-                                @blur="validateCreateField('fee_type')"
-                                class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors bg-white"
-                                :class="(createErrors.fee_type || (createAttempted && !createForm.fee_type)) ?
-                                'border-red-400' : 'border-gray-200'">
-                                <option value="">-- নির্বাচন করুন --</option>
-                                @foreach ($feeTypes as $type)
-                                    <option value="{{ $type->value }}">{{ $type->label() }}</option>
-                                @endforeach
-                            </select>
-                            <template x-if="createErrors.fee_type || (createAttempted && !createForm.fee_type)">
-                                <p class="mt-1 text-xs text-red-600" x-text="createErrors.fee_type || 'ফি-এর ধরন নির্বাচন আবশ্যক।'"></p>
-                            </template>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">পরিমাণ (৳) <span
-                                    class="text-red-500">*</span></label>
-                            <input type="number" step="0.01" min="0" name="amount" x-model="createForm.amount"
-                                @blur="validateCreateField('amount')"
-                                class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                :class="(createErrors.amount || (createAttempted && !createForm.amount)) ? 'border-red-400' :
-                                'border-gray-200'"
-                                placeholder="যেমন: 2000">
-                            <template x-if="createErrors.amount || (createAttempted && !createForm.amount)">
-                                <p class="mt-1 text-xs text-red-600" x-text="createErrors.amount || 'পরিমাণ আবশ্যক।'"></p>
-                            </template>
-                        </div>
                         <div class="sm:col-span-2">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">বিবরণ</label>
-                            <textarea name="description" x-model="createForm.description" rows="2"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                placeholder="যেমন: মাসিক বেতন"></textarea>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-sm font-medium text-gray-700">ফি-এর তালিকা <span
+                                        class="text-red-500">*</span></label>
+                                <button type="button" @click="addFeeRow()"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-ris-primary bg-ris-primary/10 rounded-lg hover:bg-ris-primary/20 transition-colors cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    ফি যোগ করুন
+                                </button>
+                            </div>
+
+                            <div class="space-y-3">
+                                <template x-for="(row, index) in createForm.items" :key="index">
+                                    <div class="rounded-xl border border-gray-200 bg-gray-50/50 p-3">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-semibold text-gray-500"
+                                                x-text="'ফি #' + (index + 1)"></span>
+                                            <button type="button" x-show="createForm.items.length > 1"
+                                                @click="removeFeeRow(index)"
+                                                class="p-1 rounded-md text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                                                title="ফি মুছুন">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <div>
+                                                <label
+                                                    class="block text-xs font-medium text-gray-500 mb-1">ফি-এর ধরন
+                                                    <span class="text-red-500">*</span></label>
+                                                <input type="text" :name="`items[${index}][fee_type]`"
+                                                    x-model="row.fee_type" @blur="validateFeeRow(index)" list="feeTypeOptions"
+                                                    class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
+                                                    :class="feeRowError(index, 'fee_type') ? 'border-red-400' : 'border-gray-200'"
+                                                    placeholder="যেমন: বেতন">
+                                                <template x-if="feeRowError(index, 'fee_type')">
+                                                    <p class="mt-1 text-xs text-red-600"
+                                                        x-text="feeRowError(index, 'fee_type')"></p>
+                                                </template>
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-xs font-medium text-gray-500 mb-1">পরিমাণ (৳)
+                                                    <span class="text-red-500">*</span></label>
+                                                <input type="text" inputmode="decimal"
+                                                    :name="`items[${index}][amount]`" x-model="row.amount"
+                                                    @blur="validateFeeRow(index)"
+                                                    class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
+                                                    :class="feeRowError(index, 'amount') ? 'border-red-400' : 'border-gray-200'"
+                                                    placeholder="যেমন: ২০০০">
+                                                <template x-if="feeRowError(index, 'amount')">
+                                                    <p class="mt-1 text-xs text-red-600"
+                                                        x-text="feeRowError(index, 'amount')"></p>
+                                                </template>
+                                            </div>
+                                            <div>
+                                                <label
+                                                    class="block text-xs font-medium text-gray-500 mb-1">বিবরণ</label>
+                                                <input type="text" :name="`items[${index}][description]`"
+                                                    x-model="row.description"
+                                                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
+                                                    placeholder="যেমন: মাসিক বেতন">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="createErrors.items">
+                                    <p class="text-xs text-red-600" x-text="createErrors.items"></p>
+                                </template>
+                            </div>
                         </div>
                     </div>
                     <div class="flex justify-end gap-3 pt-2">
                         <button type="button" @click="showCreateModal = false"
                             class="px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">বাতিল</button>
-                        <button type="submit"
-                            class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm cursor-pointer">তৈরি
-                            করুন</button>
+                        <button type="submit" :disabled="formSubmitting"
+                            class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer">
+                            <template x-if="formSubmitting">
+                                <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                </svg>
+                            </template>
+                            <span x-text="formSubmitting ? 'সংরক্ষণ হচ্ছে...' : 'তৈরি করুন'">তৈরি করুন</span>
+                        </button>
                     </div>
                 </form>
             </div>
@@ -311,30 +368,24 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">ফি-এর ধরন <span
                                         class="text-red-500">*</span></label>
-                                <select name="fee_type" x-model="editData.fee_type"
-                                    @blur="validateEditField('fee_type')"
-                                    class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors bg-white"
+                                <input type="text" name="fee_type" x-model="editData.fee_type"
+                                    @blur="validateEditField('fee_type')" list="feeTypeOptions"
+                                    class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
                                     :class="(editErrors.fee_type || (editAttempted && !editData.fee_type)) ?
-                                    'border-red-400' : 'border-gray-200'">
-                                    <option value="">-- নির্বাচন করুন --</option>
-                                    @foreach ($feeTypes as $type)
-                                        <option :value="'{{ $type->value }}'" x-text="'{{ $type->label() }}'"
-                                            :selected="editData.fee_type === '{{ $type->value }}'"></option>
-                                    @endforeach
-                                </select>
+                                    'border-red-400' : 'border-gray-200'"
+                                    placeholder="যেমন: বেতন">
                                 <template x-if="editErrors.fee_type || (editAttempted && !editData.fee_type)">
-                                    <p class="mt-1 text-xs text-red-600" x-text="editErrors.fee_type || 'ফি-এর ধরন নির্বাচন আবশ্যক।'"></p>
+                                    <p class="mt-1 text-xs text-red-600" x-text="editErrors.fee_type || 'ফি-এর ধরন আবশ্যক।'"></p>
                                 </template>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">পরিমাণ (৳) <span
                                         class="text-red-500">*</span></label>
-                                <input type="number" step="0.01" min="0" name="amount" x-model="editData.amount"
+                                <input type="text" inputmode="decimal" name="amount" x-model="editData.amount"
                                     @blur="validateEditField('amount')"
                                     class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
                                     :class="(editErrors.amount || (editAttempted && !editData.amount && editData.amount !== 0)) ? 'border-red-400' :
-                                    'border-gray-200'">
-                                <template x-if="editErrors.amount || (editAttempted && !editData.amount && editData.amount !== 0)">
+                                    'border-gray-200'">                                <template x-if="editErrors.amount || (editAttempted && !editData.amount && editData.amount !== 0)">
                                     <p class="mt-1 text-xs text-red-600" x-text="editErrors.amount || 'পরিমাণ আবশ্যক।'"></p>
                                 </template>
                             </div>
@@ -348,9 +399,16 @@
                         <div class="flex justify-end gap-3 pt-2">
                             <button type="button" @click="showEditModal = false"
                                 class="px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">বাতিল</button>
-                            <button type="submit"
-                                class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm cursor-pointer">হালনাগাদ
-                                করুন</button>
+                            <button type="submit" :disabled="formSubmitting"
+                                class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer">
+                                <template x-if="formSubmitting">
+                                    <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                    </svg>
+                                </template>
+                                <span x-text="formSubmitting ? 'আপডেট হচ্ছে...' : 'হালনাগাদ করুন'">হালনাগাদ করুন</span>
+                            </button>
                         </div>
                     </form>
                 </template>
@@ -374,9 +432,7 @@
                     createForm: {
                         class_id: '',
                         academic_year_id: '{{ $currentSessionYear->id }}',
-                        fee_type: '',
-                        amount: '',
-                        description: ''
+                        items: [{ fee_type: '', amount: '', description: '' }]
                     },
                     createErrors: {},
                     createAttempted: false,
@@ -397,13 +453,72 @@
                         this.createForm = {
                             class_id: '',
                             academic_year_id: '{{ $currentSessionYear->id }}',
-                            fee_type: '',
-                            amount: '',
-                            description: ''
+                            items: [{ fee_type: '', amount: '', description: '' }]
                         };
                         this.createErrors = {};
                         this.createAttempted = false;
                         this.showCreateModal = true;
+                    },
+
+                    emptyFeeRow() {
+                        return { fee_type: '', amount: '', description: '' };
+                    },
+
+                    addFeeRow() {
+                        this.createForm.items.push(this.emptyFeeRow());
+                    },
+
+                    removeFeeRow(index) {
+                        this.createForm.items.splice(index, 1);
+                        this.createErrors = Object.fromEntries(
+                            Object.entries(this.createErrors)
+                                .filter(([key]) => !key.startsWith('items.'))
+                        );
+                        if (this.createAttempted) this.validateFeeRows();
+                    },
+
+                    feeRowError(index, field) {
+                        return this.createErrors[`items.${index}.${field}`] || '';
+                    },
+
+                    toAsciiDigits(value) {
+                        const bangla = '০১২৩৪৫৬৭৮৯';
+                        const arabic = '٠١٢٣٤٥٦٧٨٩';
+                        return String(value ?? '')
+                            .replace(/[০-৯]/g, digit => bangla.indexOf(digit))
+                            .replace(/[٠-٩]/g, digit => arabic.indexOf(digit))
+                            .replace(/[,\s]/g, '');
+                    },
+
+                    validateFeeRow(index) {
+                        const row = this.createForm.items[index];
+                        row.amount = this.toAsciiDigits(row.amount);
+                        let valid = true;
+
+                        if (!row.fee_type) {
+                            this.createErrors[`items.${index}.fee_type`] = 'ফি-এর ধরন আবশ্যক।';
+                            valid = false;
+                        } else {
+                            delete this.createErrors[`items.${index}.fee_type`];
+                        }
+
+                        if (row.amount === '' || row.amount === null || parseFloat(row.amount) < 0
+                            || isNaN(parseFloat(row.amount))) {
+                            this.createErrors[`items.${index}.amount`] = 'সঠিক পরিমাণ দিন।';
+                            valid = false;
+                        } else {
+                            delete this.createErrors[`items.${index}.amount`];
+                        }
+
+                        return valid;
+                    },
+
+                    validateFeeRows() {
+                        let valid = true;
+                        this.createForm.items.forEach((row, index) => {
+                            if (!this.validateFeeRow(index)) valid = false;
+                        });
+                        return valid;
                     },
 
                     async openEditModal(id) {
@@ -431,15 +546,19 @@
                             const messages = {
                                 class_id: 'শ্রেণি নির্বাচন আবশ্যক।',
                                 academic_year_id: 'শিক্ষাবর্ষ নির্বাচন আবশ্যক।',
-                                fee_type: 'ফি-এর ধরন নির্বাচন আবশ্যক।'
+                                fee_type: 'ফি-এর ধরন আবশ্যক।'
                             };
                             errors[field] = messages[field];
                             return false;
                         }
 
-                        if (field === 'amount' && (val === '' || val === null || parseFloat(val) <= 0)) {
-                            errors[field] = 'সঠিক পরিমাণ দিন।';
-                            return false;
+                        if (field === 'amount') {
+                            data.amount = this.toAsciiDigits(data.amount);
+                            if (data.amount === '' || data.amount === null || data.amount === undefined
+                                || parseFloat(data.amount) <= 0 || isNaN(parseFloat(data.amount))) {
+                                errors[field] = 'সঠিক পরিমাণ দিন।';
+                                return false;
+                            }
                         }
 
                         return true;
@@ -457,9 +576,10 @@
                         this.createAttempted = true;
                         this.createErrors = {};
                         let valid = true;
-                        ['class_id', 'academic_year_id', 'fee_type', 'amount'].forEach(f => {
+                        ['class_id', 'academic_year_id'].forEach(f => {
                             if (!this.validateCreateField(f)) valid = false;
                         });
+                        if (!this.validateFeeRows()) valid = false;
                         if (valid) this.submitForm(el, 'create');
                     },
 

@@ -36,7 +36,7 @@
                                     <th class="text-left px-5 py-4 font-heading font-semibold whitespace-nowrap">শ্রেণি</th>
                                     @foreach ($feeTypes as $type)
                                         <th class="text-right px-5 py-4 font-heading font-semibold whitespace-nowrap">
-                                            {{ $type->label() }}
+                                            {{ $type['label'] }}
                                         </th>
                                     @endforeach
                                     <th class="text-right px-5 py-4 font-heading font-semibold whitespace-nowrap">মোট</th>
@@ -44,16 +44,21 @@
                             </thead>
                             <tbody class="divide-y divide-gray-50">
                                 @foreach ($classes as $class)
+                                    @php
+                                        $byType = $class->feeStructures->groupBy(
+                                            fn ($structure) => \App\Enums\FeeType::normalize($structure->fee_type)
+                                        );
+                                    @endphp
                                     <tr class="hover:bg-ris-primary/5 transition-colors">
                                         <td class="px-5 py-4 font-medium text-ris-dark whitespace-nowrap">
                                             {{ $class->name }}
                                         </td>
                                         @foreach ($feeTypes as $type)
                                             @php
-                                                $structure = $class->feeStructures->firstWhere('fee_type', $type->value);
+                                                $rows = $byType->get($type['value']);
                                             @endphp
-                                            <td class="px-5 py-4 text-right {{ $structure ? 'text-gray-700' : 'text-gray-300' }}">
-                                                {{ $structure ? '৳'.\App\Support\NumberConverter::toBangla(number_format($structure->amount)) : '—' }}
+                                            <td class="px-5 py-4 text-right {{ $rows ? 'text-gray-700' : 'text-gray-300' }}">
+                                                {{ $rows ? '৳'.\App\Support\NumberConverter::toBangla(number_format($rows->sum('amount'))) : '—' }}
                                             </td>
                                         @endforeach
                                         <td class="px-5 py-4 text-right font-heading font-bold text-ris-primary">

@@ -66,16 +66,6 @@ class ClassRoom extends Model
         return $this->hasMany(FeeStructure::class, 'class_id');
     }
 
-    public function exams()
-    {
-        return $this->hasMany(Exam::class, 'class_id');
-    }
-
-    public function classRoutines()
-    {
-        return $this->hasMany(ClassRoutine::class, 'class_id');
-    }
-
     /**
      * Derive a serial order for a class name so the class list appears
      * as প্লে, নার্সারি, কেজি, ১ম, ২য়, ৩য়, ৪র্থ, ৫ম instead of alphabetical order.

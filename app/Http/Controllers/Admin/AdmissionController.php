@@ -8,6 +8,7 @@ use App\Models\Admission;
 use App\Models\ClassRoom;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\IdCard;
 use App\Support\Media;
 use App\Support\NumberConverter;
 use App\Support\XlsxExport;
@@ -409,6 +410,16 @@ class AdmissionController extends Controller
             'classes' => Admission::CLASS_OPTIONS,
             'statuses' => Admission::STATUSES,
         ]);
+    }
+
+    /**
+     * Print an ID card for this application. Uses the admitted Student record
+     * when one exists (its class/roll are the latest), otherwise falls back to
+     * the application data itself.
+     */
+    public function idCard(Admission $admission): View
+    {
+        return IdCard::render($admission->student ?? $admission);
     }
 
     public function downloadAll(Request $request)

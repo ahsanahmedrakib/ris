@@ -29,7 +29,6 @@ class ClassController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'section' => 'nullable|string|max:10',
             'academic_year_id' => 'required|exists:academic_years,id',
             'class_teacher_id' => 'nullable|exists:users,id',
         ], [
@@ -41,8 +40,6 @@ class ClassController extends Controller
         ]);
 
         try {
-            $validated['section'] = $validated['section'] ?? '';
-
             ClassRoom::create($validated);
 
             return redirect()->route('admin.classes.index')
@@ -62,7 +59,6 @@ class ClassController extends Controller
         return response()->json([
             'id' => $class->id,
             'name' => $class->name,
-            'section' => $class->section,
             'academic_year_id' => $class->academic_year_id,
             'academic_year' => $class->academicYear?->yearLabel(),
             'class_teacher_id' => $class->class_teacher_id,
@@ -78,7 +74,6 @@ class ClassController extends Controller
         return response()->json([
             'id' => $class->id,
             'name' => $class->name,
-            'section' => $class->section ?? '',
             'academic_year_id' => $class->academic_year_id,
             'class_teacher_id' => $class->class_teacher_id ?? '',
         ]);
@@ -90,7 +85,6 @@ class ClassController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'section' => 'nullable|string|max:10',
             'academic_year_id' => 'required|exists:academic_years,id',
             'class_teacher_id' => 'nullable|exists:users,id',
         ], [
@@ -101,8 +95,6 @@ class ClassController extends Controller
         ]);
 
         try {
-            $validated['section'] = $validated['section'] ?? '';
-
             $class->update($validated);
 
             return redirect()->route('admin.classes.index')
@@ -123,7 +115,6 @@ class ClassController extends Controller
                 'বিষয়' => $class->subjects()->count(),
                 'পরীক্ষা' => $class->exams()->count(),
                 'ফি কাঠামো' => $class->feeStructures()->count(),
-                'ক্লাস রুটিন' => $class->classRoutines()->count(),
             ];
 
             $existing = array_filter($dependencies, fn (int $count) => $count > 0);

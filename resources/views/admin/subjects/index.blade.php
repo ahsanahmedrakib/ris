@@ -28,7 +28,6 @@
                         <tr class="gradient-logo">
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">ক্রমিক</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">বিষয়ের নাম</th>
-                            <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">কোড</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">শ্রেণি</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">শিক্ষক</th>
                             <th
@@ -43,10 +42,6 @@
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <button @click="openViewModal({{ $subject->id }})"
                                         class="font-heading font-semibold text-ris-primary hover:underline cursor-pointer">{{ $subject->name }}</button>
-                                </td>
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    <span
-                                        class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium bg-gray-100 text-gray-700">{{ $subject->code }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ $subject->classRoom?->name ?? '-' }}</td>
                                 <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ $subject->teacher?->name ?? '-' }}</td>
@@ -88,7 +83,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-5 py-12 text-center">
+                                <td colspan="5" class="px-5 py-12 text-center">
                                     <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -165,18 +160,6 @@
                                 <p class="mt-1 text-xs text-red-600" x-text="createErrors.name || 'বিষয়ের নাম আবশ্যক।'"></p>
                             </template>
                         </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-sm font-medium text-gray-700 mb-1">বিষয় কোড <span
-                                    class="text-red-500">*</span></label>
-                            <input type="text" name="code" x-model="createForm.code"
-                                @blur="validateCreateField('code')" placeholder="যেমন: MATH-101"
-                                class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                :class="(createErrors.code || (createAttempted && !createForm.code)) ? 'border-red-400' :
-                                'border-gray-200'">
-                            <template x-if="createErrors.code || (createAttempted && !createForm.code)">
-                                <p class="mt-1 text-xs text-red-600" x-text="createErrors.code || 'বিষয় কোড আবশ্যক।'"></p>
-                            </template>
-                        </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">শ্রেণি <span
                                     class="text-red-500">*</span></label>
@@ -244,10 +227,6 @@
                                     <dd class="font-medium text-gray-900" x-text="viewData.name"></dd>
                                 </div>
                                 <div>
-                                    <dt class="text-gray-500 mb-1">বিষয় কোড</dt>
-                                    <dd class="font-medium text-gray-900" x-text="viewData.code || '-'"></dd>
-                                </div>
-                                <div>
                                     <dt class="text-gray-500 mb-1">শ্রেণি</dt>
                                     <dd class="font-medium text-gray-900" x-text="viewData.class_name || '-'"></dd>
                                 </div>
@@ -311,18 +290,6 @@
                                         'border-gray-200'">
                                     <template x-if="editErrors.name || (editAttempted && !editData.name)">
                                         <p class="mt-1 text-xs text-red-600" x-text="editErrors.name || 'বিষয়ের নাম আবশ্যক।'"></p>
-                                    </template>
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">বিষয় কোড <span
-                                            class="text-red-500">*</span></label>
-                                    <input type="text" name="code" x-model="editData.code"
-                                        @blur="validateEditField('code')"
-                                        class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                        :class="(editErrors.code || (editAttempted && !editData.code)) ? 'border-red-400' :
-                                        'border-gray-200'">
-                                    <template x-if="editErrors.code || (editAttempted && !editData.code)">
-                                        <p class="mt-1 text-xs text-red-600" x-text="editErrors.code || 'বিষয় কোড আবশ্যক।'"></p>
                                     </template>
                                 </div>
                                 <div>
@@ -391,7 +358,6 @@
 
                     createForm: {
                         name: '',
-                        code: '',
                         class_id: '',
                         teacher_id: ''
                     },
@@ -416,7 +382,6 @@
                     openCreateModal() {
                         this.createForm = {
                             name: '',
-                            code: '',
                             class_id: '',
                             teacher_id: ''
                         };
@@ -475,7 +440,6 @@
 
                         const requiredFields = {
                             name: 'বিষয়ের নাম আবশ্যক।',
-                            code: 'বিষয় কোড আবশ্যক।',
                             class_id: 'শ্রেণি নির্বাচন আবশ্যক।',
                             teacher_id: 'শিক্ষক নির্বাচন আবশ্যক।',
                         };
@@ -500,7 +464,7 @@
                         this.createAttempted = true;
                         this.createErrors = {};
                         let valid = true;
-                        ['name', 'code', 'class_id', 'teacher_id'].forEach(f => {
+                        ['name', 'class_id', 'teacher_id'].forEach(f => {
                             if (!this.validateCreateField(f)) valid = false;
                         });
                         if (valid) this.submitForm(el, 'create');
@@ -510,7 +474,7 @@
                         this.editAttempted = true;
                         this.editErrors = {};
                         let valid = true;
-                        ['name', 'code', 'class_id', 'teacher_id'].forEach(f => {
+                        ['name', 'class_id', 'teacher_id'].forEach(f => {
                             if (!this.validateEditField(f)) valid = false;
                         });
                         if (valid) this.submitForm(el, 'edit');

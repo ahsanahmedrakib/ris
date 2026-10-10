@@ -38,15 +38,15 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'username' => 'nullable|string|max:50|unique:users,username',
-            'email' => 'required|email|unique:users,email',
+            'username' => 'required|string|max:50|unique:users,username',
+            'email' => 'nullable|email|unique:users,email',
             'phone' => 'nullable|string|max:20',
             'password' => 'required|string|min:8|confirmed',
             'avatar' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
         ], [
             'name.required' => 'নাম আবশ্যক।',
             'name.string' => 'নাম অবশ্যই একটি স্ট্রিং হতে হবে।',
-            'email.required' => 'ইমেইল আবশ্যক।',
+            'username.required' => 'ইউজারনেম আবশ্যক।',
             'email.email' => 'সঠিক ইমেইল দিন।',
             'email.unique' => 'এই ইমেইল ইতিমধ্যে ব্যবহৃত হয়েছে।',
             'username.unique' => 'এই ইউজারনেম ইতিমধ্যে ব্যবহৃত হয়েছে।',
@@ -67,7 +67,7 @@ class UserController extends Controller
         User::create([
             'name' => $validated['name'],
             'username' => $validated['username'] ?? null,
-            'email' => $validated['email'],
+            'email' => $validated['email'] ?? null,
             'phone' => $validated['phone'] ?? null,
             'password' => $validated['password'],
             'role' => UserRole::Admin->value,
@@ -116,19 +116,16 @@ class UserController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'username' => "nullable|string|max:50|unique:users,username,{$user->id}",
-            'email' => "required|email|unique:users,email,{$user->id}",
+            'username' => "required|string|max:50|unique:users,username,{$user->id}",
+            'email' => "nullable|email|unique:users,email,{$user->id}",
             'phone' => 'nullable|string|max:20',
-            'password' => 'nullable|string|min:8|confirmed',
             'avatar' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048',
         ], [
             'name.required' => 'নাম আবশ্যক।',
-            'email.required' => 'ইমেইল আবশ্যক।',
+            'username.required' => 'ইউজারনেম আবশ্যক।',
             'email.email' => 'সঠিক ইমেইল দিন।',
             'email.unique' => 'এই ইমেইল ইতিমধ্যে ব্যবহৃত হয়েছে।',
             'username.unique' => 'এই ইউজারনেম ইতিমধ্যে ব্যবহৃত হয়েছে।',
-            'password.min' => 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।',
-            'password.confirmed' => 'পাসওয়ার্ড দুটি মিলে যায়নি।',
             'avatar.image' => 'সঠিক ছবি আপলোড করুন।',
             'avatar.mimes' => 'ছবির ফরম্যাট jpeg, jpg, png বা webp হতে হবে।',
             'avatar.max' => 'ছবির আকার ২ এমবির বেশি হতে পারবে না।',
@@ -136,10 +133,19 @@ class UserController extends Controller
 
         $data = [
             'name' => $validated['name'],
-            'username' => $validated['username'] ?? null,
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
+            'username' => $validated['username'],
         ];
+
+        // Email and phone are gone from the admin form, so only touch them when
+        // the request actually carries them; otherwise an edit would clear an
+        // existing value (and a user's login email) because nullable rules pass.
+        if ($request->has('email')) {
+            $data['email'] = $validated['email'] ?? null;
+        }
+
+        if ($request->has('phone')) {
+            $data['phone'] = $validated['phone'] ?? null;
+        }
 
         if ($request->hasFile('avatar')) {
             if ($user->avatar) {
@@ -155,10 +161,9 @@ class UserController extends Controller
             $data['avatar'] = null;
         }
 
-        if (! empty($validated['password'])) {
-            $data['password'] = $validated['password'];
-        }
-
+        // Passwords are never changed from this screen, only from the owner's
+        // own profile page, so an admin editing a colleague cannot take over
+        // their account by silently resetting the password.
         $user->update($data);
 
         return redirect()->route('admin.users.index')

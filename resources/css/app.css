@@ -609,6 +609,11 @@ html {
     transform: scaleX(1);
 }
 
+/* ── Instant hover lift (homepage stat & program cards) ── */
+.card-lift {
+    transition: none;
+}
+
 /* ── Testimonial cards ── */
 .testimonial-card {
     position: relative;

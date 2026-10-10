@@ -94,6 +94,10 @@ return [
         'model' => 'App\Models\AcademicCalendar',
         'label' => 'একাডেমিক ক্যালেন্ডার',
     ],
+    'facility' => [
+        'model' => 'App\Models\Facility',
+        'label' => 'স্কুলের সুবিধা',
+    ],
     'message' => [
         'model' => 'App\Models\Message',
         'label' => 'বার্তা',

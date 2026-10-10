@@ -231,8 +231,8 @@
                         </svg>
                     </button>
                 </div>
-                <form action="{{ route('admin.notices.store') }}" method="POST" class="p-6 space-y-5"
-                    @submit.prevent="validateCreateForm($el)">
+                <form action="{{ route('admin.notices.store') }}" method="POST" enctype="multipart/form-data"
+                    class="p-6 space-y-5" @submit.prevent="validateCreateForm($el)">
                     @csrf
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">শিরোনাম <span
@@ -260,12 +260,11 @@
                         </template>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">বিবরণ <span
-                                class="text-red-500">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">বিবরণ</label>
                         <input type="hidden" name="content">
                         <div id="noticeCreateQuill" class="ris-quill bg-white border border-gray-200 rounded-lg"></div>
-                        <template x-if="createErrors.content || (createAttempted && !createContentText)">
-                            <p class="mt-1 text-xs text-red-600" x-text="createErrors.content || 'বিবরণ আবশ্যক।'"></p>
+                        <template x-if="createErrors.content">
+                            <p class="mt-1 text-xs text-red-600" x-text="createErrors.content"></p>
                         </template>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -322,6 +321,33 @@
                             </label>
                         </div>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ছবি (ঐচ্ছিক)</label>
+                            <template x-if="createImagePreview">
+                                <img :src="createImagePreview"
+                                    class="max-h-40 w-auto rounded-lg border border-gray-200 shadow-sm mb-3">
+                            </template>
+                            <input type="file" name="image" accept="image/*"
+                                @change="createImagePreview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                                class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors bg-white"
+                                :class="createErrors.image ? 'border-red-400' : 'border-gray-200'">
+                            <template x-if="createErrors.image">
+                                <p class="mt-1 text-xs text-red-600" x-text="createErrors.image"></p>
+                            </template>
+                            <p class="mt-1 text-xs text-gray-400">JPG, PNG, WEBP — সর্বোচ্চ 5MB</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">PDF ফাইল (ঐচ্ছিক)</label>
+                            <input type="file" name="attachment" accept="application/pdf"
+                                class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors bg-white"
+                                :class="createErrors.attachment ? 'border-red-400' : 'border-gray-200'">
+                            <template x-if="createErrors.attachment">
+                                <p class="mt-1 text-xs text-red-600" x-text="createErrors.attachment"></p>
+                            </template>
+                            <p class="mt-1 text-xs text-gray-400">PDF — সর্বোচ্চ 10MB</p>
+                        </div>
+                    </div>
                     <div class="flex justify-end gap-3 pt-2">
                         <button type="button" @click="showCreateModal = false"
                             class="px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">বাতিল</button>
@@ -354,6 +380,20 @@
                             <h3 class="font-heading font-bold text-ris-dark text-lg mb-4" x-text="viewData.title"></h3>
                             <div class="text-sm text-gray-600 leading-relaxed mb-5 prose prose-sm max-w-none"
                                 x-html="viewData.content"></div>
+                            <template x-if="viewData.image">
+                                <img :src="viewData.image"
+                                    class="max-h-72 w-auto rounded-xl border border-gray-200 shadow-sm mb-5">
+                            </template>
+                            <template x-if="viewData.attachment">
+                                <a :href="viewData.attachment" target="_blank"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 mb-5 rounded-lg bg-red-50 text-red-700 text-sm font-medium hover:bg-red-100 transition-colors">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span x-text="viewData.attachment_name || 'PDF দেখুন'"></span>
+                                </a>
+                            </template>
                             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                                 <div>
                                     <dt class="text-gray-500 mb-1">ধরন</dt>
@@ -444,7 +484,8 @@
                 </div>
                 <div class="p-6">
                     <template x-if="editData">
-                        <form :action="'{{ url('admin/notices') }}/' + editData.id" method="POST" class="space-y-5"
+                        <form :action="'{{ url('admin/notices') }}/' + editData.id" method="POST"
+                            enctype="multipart/form-data" class="space-y-5"
                             @submit.prevent="validateEditForm($el)" id="noticeEditForm">
                             @csrf
                             @method('PUT')
@@ -475,13 +516,12 @@
                                 </template>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">বিবরণ <span
-                                        class="text-red-500">*</span></label>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">বিবরণ</label>
                                 <input type="hidden" name="content">
                                 <div id="noticeEditQuill" class="ris-quill bg-white border border-gray-200 rounded-lg">
                                 </div>
-                                <template x-if="editErrors.content || (editAttempted && !editContentText)">
-                                    <p class="mt-1 text-xs text-red-600" x-text="editErrors.content || 'বিবরণ আবশ্যক।'">
+                                <template x-if="editErrors.content">
+                                    <p class="mt-1 text-xs text-red-600" x-text="editErrors.content">
                                     </p>
                                 </template>
                             </div>
@@ -548,6 +588,55 @@
                                             x-model="editData.is_active">
                                         সক্রিয়
                                     </label>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">ছবি (ঐচ্ছিক)</label>
+                                    <template x-if="editData.image && !editData.remove_image">
+                                        <div class="mb-2">
+                                            <img :src="editData.image"
+                                                class="max-h-40 w-auto rounded-lg border border-gray-200 shadow-sm">
+                                            <label
+                                                class="flex items-center gap-2 mt-2 text-xs text-gray-600 cursor-pointer">
+                                                <input type="checkbox" name="remove_image" value="1"
+                                                    x-model="editData.remove_image"
+                                                    class="w-4 h-4 rounded border-gray-300 text-red-600 focus:ring-red-500">
+                                                ছবি মুছুন
+                                            </label>
+                                        </div>
+                                    </template>
+                                    <input type="file" name="image" accept="image/*"
+                                        class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors bg-white"
+                                        :class="editErrors.image ? 'border-red-400' : 'border-gray-200'">
+                                    <template x-if="editErrors.image">
+                                        <p class="mt-1 text-xs text-red-600" x-text="editErrors.image"></p>
+                                    </template>
+                                    <p class="mt-1 text-xs text-gray-400">নতুন ছবি দিলে পুরোনোটি প্রতিস্থাপিত হবে</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">PDF ফাইল (ঐচ্ছিক)</label>
+                                    <template x-if="editData.attachment && !editData.remove_attachment">
+                                        <div class="mb-2 flex items-center justify-between gap-3 rounded-lg bg-red-50 px-3 py-2">
+                                            <a :href="editData.attachment" target="_blank"
+                                                class="text-sm text-red-700 font-medium truncate"
+                                                x-text="editData.attachment_name || 'বর্তমান PDF'"></a>
+                                            <label
+                                                class="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer shrink-0">
+                                                <input type="checkbox" name="remove_attachment" value="1"
+                                                    x-model="editData.remove_attachment"
+                                                    class="w-4 h-4 rounded border-gray-300 text-red-600 focus:ring-red-500">
+                                                মুছুন
+                                            </label>
+                                        </div>
+                                    </template>
+                                    <input type="file" name="attachment" accept="application/pdf"
+                                        class="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors bg-white"
+                                        :class="editErrors.attachment ? 'border-red-400' : 'border-gray-200'">
+                                    <template x-if="editErrors.attachment">
+                                        <p class="mt-1 text-xs text-red-600" x-text="editErrors.attachment"></p>
+                                    </template>
+                                    <p class="mt-1 text-xs text-gray-400">নতুন PDF দিলে পুরোনোটি প্রতিস্থাপিত হবে</p>
                                 </div>
                             </div>
                             <div class="flex justify-end gap-3 pt-2">
@@ -635,6 +724,7 @@
                 },
                 createErrors: {},
                 createAttempted: false,
+                createImagePreview: null,
 
                 editErrors: {},
                 editAttempted: false,
@@ -715,6 +805,7 @@
                     };
                     this.createErrors = {};
                     this.createAttempted = false;
+                    this.createImagePreview = null;
                     this.showCreateModal = true;
                     this.$nextTick(() => {
                         this.initCreateQuill();
@@ -747,6 +838,8 @@
                     try {
                         const res = await fetch(`{{ url('admin/notices') }}/${id}/edit`);
                         this.editData = await res.json();
+                        this.editData.remove_image = false;
+                        this.editData.remove_attachment = false;
                         this.$nextTick(() => {
                             const form = document.getElementById('noticeEditForm');
                             if (form && !form.dataset.maskInit && window.RisDateMask?.init) {
@@ -796,11 +889,7 @@
                     });
                     if (quills.create) {
                         const html = quills.create.root.innerHTML;
-                        el.querySelector('input[name="content"]').value = html;
-                        if (this.createContentText === '') {
-                            this.createErrors.content = 'বিবরণ আবশ্যক।';
-                            valid = false;
-                        }
+                        el.querySelector('input[name="content"]').value = this.createContentText === '' ? '' : html;
                     }
                     if (valid) this.submitForm(el, 'create');
                 },
@@ -814,11 +903,7 @@
                     });
                     if (quills.edit) {
                         const html = quills.edit.getSemanticHTML();
-                        el.querySelector('input[name="content"]').value = html;
-                        if (this.editContentText === '') {
-                            this.editErrors.content = 'বিবরণ আবশ্যক।';
-                            valid = false;
-                        }
+                        el.querySelector('input[name="content"]').value = this.editContentText === '' ? '' : html;
                     }
                     if (valid) this.submitForm(el, 'edit');
                 },

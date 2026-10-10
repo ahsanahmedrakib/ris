@@ -8,6 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::dropIfExists('class_routines');
+    }
+
+    public function down(): void
+    {
         Schema::create('class_routines', function (Blueprint $table) {
             $table->id();
             $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
@@ -18,11 +23,7 @@ return new class extends Migration
             $table->time('end_time');
             $table->string('room_no')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
-    }
-
-    public function down(): void
-    {
-        Schema::dropIfExists('class_routines');
     }
 };

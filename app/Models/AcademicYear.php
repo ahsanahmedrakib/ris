@@ -32,11 +32,6 @@ class AcademicYear extends Model
         return $this->hasMany(ClassRoom::class);
     }
 
-    public function exams()
-    {
-        return $this->hasMany(Exam::class);
-    }
-
     /**
      * A session is identified by a single year ("২০২৭"), never a range.
      */

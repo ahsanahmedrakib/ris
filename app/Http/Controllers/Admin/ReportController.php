@@ -8,8 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Bus;
 use App\Models\ClassRoom;
-use App\Models\Exam;
-use App\Models\ExamResult;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
 use App\Models\Staff;
@@ -24,7 +22,6 @@ class ReportController extends Controller
         $stats = [
             'total_students' => Student::where('is_active', true)->count(),
             'total_classes' => ClassRoom::count(),
-            'total_exams' => Exam::count(),
             'fees_collected' => FeePayment::sum('amount'),
         ];
 
@@ -41,7 +38,6 @@ class ReportController extends Controller
             $selectedStudent = Student::with([
                 'user',
                 'classRoom',
-                'examResults' => fn ($q) => $q->with(['exam', 'subject']),
                 'attendances' => fn ($q) => $q->latest('date'),
             ])->find($request->student_id);
         }
@@ -53,21 +49,15 @@ class ReportController extends Controller
     {
         $classes = ClassRoom::withCount('students')->get();
         $class = null;
-        $examResults = collect();
 
         if ($request->filled('class_id')) {
             $class = ClassRoom::with([
                 'students' => fn ($q) => $q->with('user')->orderBy('roll_no'),
                 'academicYear',
             ])->withCount('students')->find($request->class_id);
-
-            $examResults = ExamResult::whereHas('student', fn ($q) => $q->where('class_id', $request->class_id))
-                ->with(['student.user', 'subject', 'exam'])
-                ->get()
-                ->groupBy('student_id');
         }
 
-        return view('admin.reports.class', compact('classes', 'class', 'examResults'));
+        return view('admin.reports.class', compact('classes', 'class'));
     }
 
     public function attendanceReport(Request $request): View
@@ -117,14 +107,6 @@ class ReportController extends Controller
         ];
 
         return view('admin.reports.attendance', compact('attendances', 'classes', 'statuses', 'summary'));
-    }
-
-    public function examReport(Request $request): View
-    {
-        $exams = Exam::with(['classRoom', 'academicYear'])->orderByDesc('created_at')->paginate(10);
-        $classes = ClassRoom::get();
-
-        return view('admin.reports.exam', compact('exams', 'classes'));
     }
 
     public function feeReport(Request $request): View

@@ -151,9 +151,7 @@
                                 'children' => [
                                     ['label' => 'একাডেমিক ক্যালেন্ডার', 'route' => 'academic.calendar'],
                                     ['label' => 'টিউশন ফি', 'route' => 'academic.fees'],
-                                    ['label' => 'ফলাফল', 'route' => 'academic.results', 'auth' => true],
                                     ['label' => 'স্কুলের সুবিধা', 'route' => 'academic.facilities'],
-                                    ['label' => 'ক্লাশ রুটিন', 'route' => 'class-routine'],
                                 ],
                             ],
                             ...($scholarshipOpen ? [['label' => 'মেধাবৃত্তি', 'route' => 'scholarship']] : []),
@@ -330,10 +328,6 @@
                         <li><a href="{{ route('admission') }}"
                                 class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">ভর্তি</a></li>
 
-                        @auth
-                            <li><a href="{{ route('academic.results') }}"
-                                    class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">ফলাফল</a></li>
-                        @endauth
                         @if ($scholarshipOpen)
                             <li><a href="{{ route('scholarship') }}"
                                     class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">মেধাবৃত্তি</a>

@@ -35,7 +35,7 @@
                                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                             <input type="text" name="search" value="{{ request('search') }}"
-                                placeholder="নাম, ইউজারনেম, ইমেইল, মোবাইল দিয়ে খুঁজুন..."
+                                placeholder="নাম, ইউজারনেম দিয়ে খুঁজুন..."
                                 class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors">
                         </div>
                     </div>
@@ -62,8 +62,6 @@
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">ক্রমিক</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">নাম</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">ইউজারনেম</th>
-                            <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">ইমেইল</th>
-                            <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">মোবাইল</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">স্ট্যাটাস</th>
                             <th
                                 class="text-center px-4 py-3.5 font-medium text-white whitespace-nowrap sticky right-0 bg-linear-to-r from-ris-light to-ris-dark z-10">
@@ -97,10 +95,6 @@
                                 </td>
                                 <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
                                     {{ $user->username ?? '-' }}</td>
-                                <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
-                                    {{ $user->email }}</td>
-                                <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
-                                    {{ $user->phone ?? '-' }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                                         :class="active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'"
@@ -146,7 +140,7 @@
                                                 </svg>
                                             </button>
                                             <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                                                @submit.prevent="confirmDelete('আপনি কি নিশ্চিত এই অ্যাডমিনকে ডিলিট করতে চান?', $el)">
+                                                @submit="if (! confirm('আপনি কি নিশ্চিত এই অ্যাডমিনকে ডিলিট করতে চান?')) $event.preventDefault()">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"
@@ -166,7 +160,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-12 text-center">
+                                <td colspan="5" class="px-5 py-12 text-center">
                                     <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none"
                                         stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -264,38 +258,42 @@
                             </template>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">ইউজারনেম</label>
-                            <input type="text" name="username" x-model="createForm.username"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                placeholder="যেমন: admin">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">ইমেইল <span
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ইউজারনেম <span
                                     class="text-red-500">*</span></label>
-                            <input type="email" name="email" x-model="createForm.email"
-                                @blur="validateCreateField('email')"
+                            <input type="text" name="username" x-model="createForm.username"
+                                @blur="validateCreateField('username')"
                                 class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                :class="(createErrors.email || (createAttempted && !createForm.email)) ? 'border-red-400' :
-                                'border-gray-200'">
-                            <template x-if="createErrors.email || (createAttempted && !createForm.email)">
-                                <p class="mt-1 text-xs text-red-600" x-text="createErrors.email || 'ইমেইল আবশ্যক'"></p>
+                                :class="(createErrors.username || (createAttempted && !createForm.username)) ? 'border-red-400' :
+                                'border-gray-200'"
+                                placeholder="যেমন: admin">
+                            <template x-if="createErrors.username || (createAttempted && !createForm.username)">
+                                <p class="mt-1 text-xs text-red-600"
+                                    x-text="createErrors.username || 'ইউজারনেম আবশ্যক'"></p>
                             </template>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">মোবাইল</label>
-                            <input type="tel" name="phone" x-model="createForm.phone"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                placeholder="01XXXXXXXXX">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">পাসওয়ার্ড <span
                                     class="text-red-500">*</span></label>
-                            <input type="password" name="password" x-model="createForm.password"
-                                @blur="validateCreateField('password')"
-                                class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                :class="(createErrors.password || (createAttempted && !createForm.password)) ?
-                                'border-red-400' : 'border-gray-200'"
-                                placeholder="কমপক্ষে ৮ অক্ষর">
+                            <div class="relative">
+                                <input type="password" name="password" x-model="createForm.password"
+                                    :type="createForm.showPassword ? 'text' : 'password'"
+                                    @blur="validateCreateField('password')"
+                                    class="w-full px-4 py-2.5 pr-11 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
+                                    :class="(createErrors.password || (createAttempted && !createForm.password)) ?
+                                    'border-red-400' : 'border-gray-200'"
+                                    placeholder="কমপক্ষে ৮ অক্ষর">
+                                <button type="button" @click="createForm.showPassword = !createForm.showPassword"
+                                    :aria-label="createForm.showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'"
+                                    class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-ris-primary transition-colors cursor-pointer">
+                                    <svg x-show="!createForm.showPassword" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <svg x-show="createForm.showPassword" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                    </svg>
+                                </button>
+                            </div>
                             <template x-if="createErrors.password || (createAttempted && !createForm.password)">
                                 <p class="mt-1 text-xs text-red-600"
                                     x-text="createErrors.password || 'পাসওয়ার্ড আবশ্যক (কমপক্ষে ৮ অক্ষর)'"></p>
@@ -304,13 +302,27 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">পাসওয়ার্ড নিশ্চিত করুন <span
                                     class="text-red-500">*</span></label>
-                            <input type="password" name="password_confirmation"
-                                x-model="createForm.password_confirmation"
-                                @blur="validateCreateField('password_confirmation')"
-                                class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                :class="(createErrors.password_confirmation || (createAttempted && createForm.password &&
-                                    createForm.password !== createForm.password_confirmation)) ?
-                                'border-red-400' : 'border-gray-200'">
+                            <div class="relative">
+                                <input type="password" name="password_confirmation"
+                                    x-model="createForm.password_confirmation"
+                                    :type="createForm.showPasswordConfirmation ? 'text' : 'password'"
+                                    @blur="validateCreateField('password_confirmation')"
+                                    class="w-full px-4 py-2.5 pr-11 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
+                                    :class="(createErrors.password_confirmation || (createAttempted && createForm.password &&
+                                        createForm.password !== createForm.password_confirmation)) ?
+                                    'border-red-400' : 'border-gray-200'">
+                                <button type="button" @click="createForm.showPasswordConfirmation = !createForm.showPasswordConfirmation"
+                                    :aria-label="createForm.showPasswordConfirmation ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'"
+                                    class="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-ris-primary transition-colors cursor-pointer">
+                                    <svg x-show="!createForm.showPasswordConfirmation" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <svg x-show="createForm.showPasswordConfirmation" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                    </svg>
+                                </button>
+                            </div>
                             <template
                                 x-if="createErrors.password_confirmation || (createAttempted && createForm.password && createForm.password !== createForm.password_confirmation)">
                                 <p class="mt-1 text-xs text-red-600"
@@ -321,9 +333,18 @@
                     <div class="flex justify-end gap-3 pt-2">
                         <button type="button" @click="showCreateModal = false"
                             class="px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">বাতিল</button>
-                        <button type="submit"
-                            class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm cursor-pointer">সংরক্ষণ
-                            করুন</button>
+                            <button type="submit" :disabled="formSubmitting"
+                                class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer">
+                                <template x-if="formSubmitting">
+                                    <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                            stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                    </svg>
+                                </template>
+                                <span x-text="formSubmitting ? 'সংরক্ষণ হচ্ছে...' : 'সংরক্ষণ করুন'">সংরক্ষণ করুন</span>
+                            </button>
                     </div>
                 </form>
             </div>
@@ -366,14 +387,6 @@
                                 <div>
                                     <dt class="text-gray-500 mb-1">ইউজারনেম</dt>
                                     <dd class="font-medium text-gray-900" x-text="viewData.username || '-'"></dd>
-                                </div>
-                                <div>
-                                    <dt class="text-gray-500 mb-1">ইমেইল</dt>
-                                    <dd class="font-medium text-gray-900" x-text="viewData.email"></dd>
-                                </div>
-                                <div>
-                                    <dt class="text-gray-500 mb-1">মোবাইল</dt>
-                                    <dd class="font-medium text-gray-900" x-text="viewData.phone || '-'"></dd>
                                 </div>
                                 <div>
                                     <dt class="text-gray-500 mb-1">তৈরি হয়েছে</dt>
@@ -479,66 +492,35 @@
                                     </template>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">ইউজারনেম</label>
-                                    <input type="text" name="username" x-model="editData.username"
-                                        class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">ইমেইল <span
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">ইউজারনেম <span
                                             class="text-red-500">*</span></label>
-                                    <input type="email" name="email" x-model="editData.email"
-                                        @blur="validateEditField('email')"
+                                    <input type="text" name="username" x-model="editData.username"
+                                        @blur="validateEditField('username')"
                                         class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                        :class="(editErrors.email || (editAttempted && !editData.email)) ? 'border-red-400' :
+                                        :class="(editErrors.username || (editAttempted && !editData.username)) ? 'border-red-400' :
                                         'border-gray-200'">
-                                    <template x-if="editErrors.email || (editAttempted && !editData.email)">
-                                        <p class="mt-1 text-xs text-red-600" x-text="editErrors.email || 'ইমেইল আবশ্যক'">
-                                        </p>
-                                    </template>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">মোবাইল</label>
-                                    <input type="tel" name="phone" x-model="editData.phone"
-                                        class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">নতুন পাসওয়ার্ড</label>
-                                    <input type="password" name="password" x-model="editData.password"
-                                        @blur="validateEditField('password')"
-                                        class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                        :class="(editErrors.password || (editAttempted && editData.password && editData.password
-                                            .length < 8)) ?
-                                        'border-red-400' : 'border-gray-200'"
-                                        placeholder="খালি রাখলে পরিবর্তন হবে না">
-                                    <template
-                                        x-if="editErrors.password || (editAttempted && editData.password && editData.password.length < 8)">
+                                    <template x-if="editErrors.username || (editAttempted && !editData.username)">
                                         <p class="mt-1 text-xs text-red-600"
-                                            x-text="editErrors.password || 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে'"></p>
-                                    </template>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">নতুন পাসওয়ার্ড
-                                        নিশ্চিত করুন</label>
-                                    <input type="password" name="password_confirmation"
-                                        x-model="editData.password_confirmation"
-                                        @blur="validateEditField('password_confirmation')"
-                                        class="w-full px-4 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-ris-primary/20 focus:border-ris-primary outline-none transition-colors"
-                                        :class="(editErrors.password_confirmation || (editAttempted && editData.password &&
-                                            editData.password !== editData.password_confirmation)) ?
-                                        'border-red-400' : 'border-gray-200'">
-                                    <template
-                                        x-if="editErrors.password_confirmation || (editAttempted && editData.password && editData.password !== editData.password_confirmation)">
-                                        <p class="mt-1 text-xs text-red-600"
-                                            x-text="editErrors.password_confirmation || 'পাসওয়ার্ড দুটি মিলে যায়নি'"></p>
+                                            x-text="editErrors.username || 'ইউজারনেম আবশ্যক'"></p>
                                     </template>
                                 </div>
                             </div>
+                            <p class="text-xs text-gray-400">পাসওয়ার্ড শুধু নিজের প্রোফাইল পাতা থেকে পরিবর্তন করা যায়।</p>
                             <div class="flex justify-end gap-3 pt-2">
                                 <button type="button" @click="showEditModal = false"
                                     class="px-5 py-2.5 bg-gray-100 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors cursor-pointer">বাতিল</button>
-                                <button type="submit"
-                                    class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm cursor-pointer">আপডেট
-                                    করুন</button>
+                                <button type="submit" :disabled="formSubmitting"
+                                    class="px-6 py-2.5 bg-ris-primary text-white text-sm font-medium rounded-lg hover:bg-ris-dark transition-colors shadow-sm inline-flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer">
+                                    <template x-if="formSubmitting">
+                                        <svg class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                                stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor"
+                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                        </svg>
+                                    </template>
+                                    <span x-text="formSubmitting ? 'আপডেট হচ্ছে...' : 'আপডেট করুন'">আপডেট করুন</span>
+                                </button>
                             </div>
                         </form>
                     </template>
@@ -607,8 +589,6 @@
                     createForm: {
                         name: '',
                         username: '',
-                        email: '',
-                        phone: '',
                         password: '',
                         password_confirmation: ''
                     },
@@ -633,10 +613,6 @@
                         }, 3000);
                     },
 
-                    confirmDelete(message, form) {
-                        if (confirm(message)) form.submit();
-                    },
-
                     onToggleRemovePhoto(event) {
                         this.editPhotoRemoved = event.target.checked;
                     },
@@ -645,10 +621,10 @@
                         this.createForm = {
                             name: '',
                             username: '',
-                            email: '',
-                            phone: '',
                             password: '',
-                            password_confirmation: ''
+                            password_confirmation: '',
+                            showPassword: false,
+                            showPasswordConfirmation: false
                         };
                         this.createErrors = {};
                         this.createAttempted = false;
@@ -698,16 +674,11 @@
 
                         const requiredFields = {
                             name: 'নাম',
-                            email: 'ইমেইল'
+                            username: 'ইউজারনেম'
                         };
 
                         if (requiredFields[field] && (!val || val.toString().trim() === '')) {
                             errors[field] = requiredFields[field] + ' আবশ্যক।';
-                            return false;
-                        }
-
-                        if (field === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-                            errors[field] = 'সঠিক ইমেইল দিন।';
                             return false;
                         }
 
@@ -744,7 +715,7 @@
                         this.createAttempted = true;
                         this.createErrors = {};
                         let valid = true;
-                        ['name', 'email', 'password', 'password_confirmation'].forEach(f => {
+                        ['name', 'username', 'password', 'password_confirmation'].forEach(f => {
                             if (!this.validateCreateField(f)) valid = false;
                         });
                         if (valid) this.submitForm(el, 'create');
@@ -754,11 +725,9 @@
                         this.editAttempted = true;
                         this.editErrors = {};
                         let valid = true;
-                        ['name', 'email'].forEach(f => {
+                        ['name', 'username'].forEach(f => {
                             if (!this.validateEditField(f)) valid = false;
                         });
-                        if (this.editData.password && !this.validateEditField('password')) valid = false;
-                        if (this.editData.password && !this.validateEditField('password_confirmation')) valid = false;
                         if (valid) this.submitForm(el, 'edit');
                     },
 

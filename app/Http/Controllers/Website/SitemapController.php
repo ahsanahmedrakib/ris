@@ -98,7 +98,6 @@ class SitemapController extends Controller
             ['route' => 'teachers'],
             ['route' => 'gallery'],
             ['route' => 'testimonials'],
-            ['route' => 'class-routine'],
             ['route' => 'academic.calendar'],
             ['route' => 'academic.fees'],
             ['route' => 'academic.facilities'],

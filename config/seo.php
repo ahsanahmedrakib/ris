@@ -280,18 +280,6 @@ return [
             'breadcrumbs' => ['Gallery'],
         ],
 
-        'class-routine' => [
-            'title' => 'ক্লাশ রুটিন | Class Routine | Resma International School',
-            'description' => 'Weekly class routine for every class at Resma International School, Gopalganj, with subject timings and teacher names.',
-            'breadcrumbs' => ['Class Routine'],
-        ],
-
-        'class-routine.grid' => [
-            'title' => 'ক্লাশ রুটিন | Class Routine | Resma International School',
-            'description' => 'Weekly class routine with subject timings and teacher names for every class at Resma International School, Gopalganj.',
-            'breadcrumbs' => ['Class Routine'],
-        ],
-
         'academic.calendar' => [
             'title' => 'একাডেমিক ক্যালেন্ডার | Academic Calendar | Resma International School',
             'description' => 'The 2026 academic calendar for Resma International School, Gopalganj: term dates, exam schedules, holidays and result publication days.',

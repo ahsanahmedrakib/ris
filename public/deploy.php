@@ -14,6 +14,7 @@
  */
 
 declare(strict_types=1);
+use Illuminate\Contracts\Console\Kernel;
 
 // CHANGE THIS before uploading, e.g. TkPq92XmZ4wL. Use something only you know.
 define('DEPLOY_TOKEN', 'CHANGE_THIS_BEFORE_UPLOAD');
@@ -27,7 +28,7 @@ require __DIR__.'/../vendor/autoload.php';
 
 $app = require __DIR__.'/../bootstrap/app.php';
 
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 /** @var array<int, array{0: string, 1: array<string, mixed>}> $commands */

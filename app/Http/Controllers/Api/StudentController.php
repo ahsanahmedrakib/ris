@@ -84,7 +84,7 @@ class StudentController extends Controller
 
     public function show(int $id): JsonResource
     {
-        $student = Student::with(['user', 'classRoom', 'parents', 'attendances', 'examResults' => fn ($q) => $q->with('exam', 'subject')])->findOrFail($id);
+        $student = Student::with(['user', 'classRoom', 'parents', 'attendances'])->findOrFail($id);
 
         return new StudentResource($student);
     }

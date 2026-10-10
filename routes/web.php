@@ -11,9 +11,8 @@ use App\Http\Controllers\Admin\AdmissionController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\CampusEventController;
 use App\Http\Controllers\Admin\ClassController;
-use App\Http\Controllers\Admin\ClassRoutineController;
 use App\Http\Controllers\Admin\ContactMessageController;
-use App\Http\Controllers\Admin\ExamController;
+use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FeeController;
 use App\Http\Controllers\Admin\GalleryController;
@@ -26,7 +25,6 @@ use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\ResultController;
 use App\Http\Controllers\Admin\ScholarshipController;
 use App\Http\Controllers\Admin\SchoolStatisticController;
 use App\Http\Controllers\Admin\StaffController;
@@ -38,7 +36,6 @@ use App\Http\Controllers\Admin\TransportController;
 use App\Http\Controllers\Admin\TrashController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Parent\ParentController;
-use App\Http\Controllers\Website\ClassRoutineController as WebsiteClassRoutineController;
 use App\Http\Controllers\Website\SitemapController;
 use App\Http\Controllers\Website\StudentController as WebsiteStudentController;
 use App\Http\Controllers\Website\TeacherController as WebsiteTeacherController;
@@ -72,8 +69,6 @@ Route::middleware('track.visitor')->group(function () {
     Route::get('/testimonials', [WebsiteController::class, 'testimonials'])->name('testimonials');
     Route::post('/testimonials', [WebsiteController::class, 'storeTestimonial'])->middleware('throttle:public-form')->name('testimonials.submit');
     Route::get('/gallery', [WebsiteController::class, 'gallery'])->name('gallery');
-    Route::get('/class-routine', [WebsiteClassRoutineController::class, 'index'])->name('class-routine');
-    Route::get('/class-routine/grid', [WebsiteClassRoutineController::class, 'grid'])->name('class-routine.grid');
 
     Route::prefix('academic')->name('academic.')->group(function () {
         Route::get('/calendar', [WebsiteController::class, 'academicCalendar'])->name('calendar');
@@ -94,7 +89,6 @@ Route::get('/'.ltrim((string) config('seo.sitemap_path', 'sitemap.xml'), '/'), [
 Route::middleware(['auth', 'role:admin,teacher,parent,student', 'cache.headers:no_store', 'throttle:60,1'])->group(function () {
     Route::get('/student/id-card/{student}', [WebsiteStudentController::class, 'idCard'])->name('student.id-card');
     Route::get('/student/{student}/profile', [WebsiteStudentController::class, 'profile'])->name('student.profile');
-    Route::get('/academic/results', [WebsiteController::class, 'academicResults'])->name('academic.results');
 });
 
 Route::middleware('guest')->group(function () {
@@ -156,6 +150,8 @@ Route::middleware(['auth', 'role:admin,teacher', 'cache.headers:no_store'])->pre
         Route::put('/school-statistics/{id}', [SchoolStatisticController::class, 'update'])->name('admin.school-statistics.update');
         Route::resource('academic-calendars', AcademicCalendarController::class)->names('admin.academic-calendars');
         Route::patch('academic-calendars/{academicCalendar}/toggle-active', [AcademicCalendarController::class, 'toggleActive'])->name('admin.academic-calendars.toggle-active');
+        Route::resource('facilities', FacilityController::class)->names('admin.facilities');
+        Route::patch('facilities/{facility}/toggle-active', [FacilityController::class, 'toggleActive'])->name('admin.facilities.toggle-active');
         Route::resource('messages', MessageController::class)->names('admin.messages');
         Route::patch('messages/{message}/toggle-active', [MessageController::class, 'toggleActive'])->name('admin.messages.toggle-active');
         Route::resource('faqs', FaqController::class)->names('admin.faqs');
@@ -227,16 +223,9 @@ Route::middleware(['auth', 'role:admin,teacher', 'cache.headers:no_store'])->pre
         Route::post('/admission/{admission}/admit', [AdmissionController::class, 'admit'])->name('admin.admission.admit');
         Route::delete('/admission/{admission}', [AdmissionController::class, 'destroy'])->name('admin.admission.destroy');
         Route::get('/admission/{admission}/pdf', [AdmissionController::class, 'print'])->name('admin.admission.pdf');
+        Route::get('/admission/{admission}/id-card', [AdmissionController::class, 'idCard'])->name('admin.admission.id-card');
         Route::get('/admission/download', [AdmissionController::class, 'downloadAll'])->middleware('throttle:export')->name('admin.admission.download');
     });
-
-    Route::get('/class-routines', [ClassRoutineController::class, 'index'])->name('admin.class-routines.index');
-    Route::get('/class-routines/download', [ClassRoutineController::class, 'download'])->name('admin.class-routines.download');
-    Route::post('/class-routines', [ClassRoutineController::class, 'store'])->name('admin.class-routines.store');
-    Route::get('/class-routines/{classRoutine}/show', [ClassRoutineController::class, 'show'])->name('admin.class-routines.show');
-    Route::get('/class-routines/{classRoutine}/edit', [ClassRoutineController::class, 'edit'])->name('admin.class-routines.edit');
-    Route::put('/class-routines/{classRoutine}', [ClassRoutineController::class, 'update'])->name('admin.class-routines.update');
-    Route::delete('/class-routines/{classRoutine}', [ClassRoutineController::class, 'destroy'])->name('admin.class-routines.destroy');
 
     Route::get('/library/borrowings', [LibraryController::class, 'borrowings'])->name('admin.library.borrowings');
     Route::post('/library/borrow', [LibraryController::class, 'borrow'])->name('admin.library.borrow');
@@ -264,13 +253,6 @@ Route::middleware(['auth', 'role:admin,teacher', 'cache.headers:no_store'])->pre
 
     Route::resource('attendance', AttendanceController::class)->except(['create'])->names('admin.attendance');
 
-    Route::get('/exams/{exam}/results', [ExamController::class, 'results'])->name('admin.exams.results');
-    Route::post('/exams/{exam}/results', [ExamController::class, 'storeResults'])->name('admin.exams.results.store');
-    Route::resource('exams', ExamController::class)->except(['create'])->names('admin.exams');
-
-    Route::get('/results', [ResultController::class, 'index'])->name('admin.results.index');
-    Route::get('/results/export', [ResultController::class, 'export'])->middleware(['role:admin', 'throttle:export'])->name('admin.results.export');
-
     // Money is always admin-only.
     Route::middleware('role:admin')->group(function () {
         Route::get('/fees/structures', [FeeController::class, 'structures'])->name('admin.fees.structures');
@@ -293,7 +275,6 @@ Route::middleware(['auth', 'role:admin,teacher', 'cache.headers:no_store'])->pre
     Route::get('/reports/students', [ReportController::class, 'studentReport'])->name('admin.reports.students');
     Route::get('/reports/classes', [ReportController::class, 'classReport'])->name('admin.reports.class');
     Route::get('/reports/attendance', [ReportController::class, 'attendanceReport'])->name('admin.reports.attendance');
-    Route::get('/reports/exams', [ReportController::class, 'examReport'])->name('admin.reports.exams');
     Route::middleware('role:admin')->group(function () {
         Route::get('/reports/fees', [ReportController::class, 'feeReport'])->name('admin.reports.fees');
         Route::get('/reports/staff', [ReportController::class, 'staffReport'])->name('admin.reports.staff');
@@ -312,5 +293,4 @@ Route::middleware(['auth', 'role:parent', 'cache.headers:no_store'])->prefix('pa
     Route::get('/fees/invoice/{invoice}', [ParentController::class, 'feeInvoice'])->name('fees.show');
     Route::get('/fees/{student}', [ParentController::class, 'feesForStudent'])->name('fees.student');
     Route::get('/notices', [ParentController::class, 'notices'])->name('notices');
-    Route::get('/exams', [ParentController::class, 'exams'])->name('exams');
 });

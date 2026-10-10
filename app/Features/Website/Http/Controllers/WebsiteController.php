@@ -3,7 +3,6 @@
 namespace App\Features\Website\Http\Controllers;
 
 use App\Enums\FeeType;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AboutContent;
 use App\Models\AcademicCalendar;
@@ -13,8 +12,7 @@ use App\Models\CampusEvent;
 use App\Models\ClassRoom;
 use App\Models\ContactMessage;
 use App\Models\CoreValue;
-use App\Models\Exam;
-use App\Models\ExamResult;
+use App\Models\Facility;
 use App\Models\Faq;
 use App\Models\GalleryItem;
 use App\Models\HeroSlide;
@@ -23,7 +21,6 @@ use App\Models\Notice;
 use App\Models\ScholarshipRegistration;
 use App\Models\ScholarshipSetting;
 use App\Models\SchoolStatistic;
-use App\Models\Student;
 use App\Models\Testimonial;
 use App\Notifications\NewSubmission;
 use App\Support\JsonLd;
@@ -375,99 +372,39 @@ class WebsiteController extends Controller
                 ->values();
         }
 
+        // Columns come from the fee types that are actually stored, not only the
+        // built-in enum, so a free-text fee (e.g. "বার্ষিক ক্রীড়া চাঁদা") is
+        // still published instead of being silently dropped. Known labels and
+        // aliases are folded onto their canonical type so they share a column.
+        $presentTypes = $classes
+            ->flatMap(fn (ClassRoom $class) => $class->feeStructures->pluck('fee_type'))
+            ->map(fn (?string $type) => FeeType::normalize($type))
+            ->filter(fn (string $type) => $type !== '')
+            ->unique()
+            ->values();
+
         $feeTypes = collect(FeeType::cases())
-            ->filter(fn (FeeType $type) => $classes->contains(
-                fn (ClassRoom $class) => $class->feeStructures->contains('fee_type', $type->value)
-            ))
+            ->map(fn (FeeType $type) => $type->value)
+            ->filter(fn (string $value) => $presentTypes->contains($value))
+            ->values()
+            ->merge($presentTypes->reject(fn (string $value) => FeeType::tryFrom($value) !== null))
+            ->map(fn (string $value) => [
+                'value' => $value,
+                'label' => FeeType::labelFor($value),
+            ])
             ->values();
 
         return view('website.academic.fees', compact('classes', 'feeTypes', 'academicYear'));
     }
 
-    public function academicResults(Request $request): View
-    {
-        $user = $request->user();
-        $role = $user->role;
-
-        $classes = ClassRoom::get();
-        $exams = Exam::latest('start_date')->get();
-
-        $selectedClass = $request->input('class_id');
-        $search = trim((string) $request->input('search'));
-        $examId = $request->input('exam_id');
-
-        $examGroups = collect();
-
-        // Results are scoped to whoever is asking: a parent only ever sees their
-        // own children, a student only themselves, staff see a whole class.
-        $studentQuery = match ($role) {
-            UserRole::Parent->value => $user->parentStudents()->with('user')->orderBy('roll_no'),
-            UserRole::Student->value => Student::with('user')->where('user_id', $user->id),
-            default => Student::with('user')->orderBy('roll_no'),
-        };
-
-        if ($role !== UserRole::Parent->value && $role !== UserRole::Student->value && $selectedClass) {
-            $studentQuery->where('class_id', $selectedClass);
-        }
-
-        if ($request->filled('roll_no')) {
-            $studentQuery->where('roll_no', $request->input('roll_no'));
-        }
-
-        if ($search !== '') {
-            $studentQuery->where(function ($q) use ($search) {
-                $q->where('admission_no', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($uq) use ($search) {
-                        $uq->where('name', 'like', "%{$search}%");
-                    });
-            });
-        }
-
-        $students = $studentQuery->get();
-
-        if ($students->isNotEmpty()) {
-            $resultQuery = ExamResult::with(['subject', 'exam'])
-                ->whereIn('student_id', $students->pluck('id'));
-
-            if ($examId) {
-                $resultQuery->where('exam_id', $examId);
-            }
-
-            $allResults = $resultQuery->orderBy('exam_id')->orderBy('subject_id')->get();
-
-            $examGroups = $allResults->groupBy('exam_id')->map(function ($rows) {
-                $exam = $rows->first()->exam;
-
-                // Subjects that actually have results in this exam, ordered by
-                // name so subject-wise tables follow the syllabus order.
-                $subjects = $rows->map(fn ($result) => $result->subject)
-                    ->filter()
-                    ->unique('id')
-                    ->sortBy('name')
-                    ->values();
-
-                // subject_id => student_id => result
-                $rowsBySubject = $rows->groupBy('subject_id')
-                    ->map(fn ($subjectRows) => $subjectRows->keyBy('student_id'));
-
-                return compact('exam', 'subjects', 'rowsBySubject');
-            })->values();
-        }
-
-        return view('website.academic.results', compact(
-            'classes',
-            'exams',
-            'students',
-            'examGroups',
-            'selectedClass',
-            'search',
-            'examId'
-        ));
-    }
-
     public function academicFacilities(): View
     {
-        return view('website.academic.facilities');
+        $facilities = Facility::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get();
+
+        return view('website.academic.facilities', compact('facilities'));
     }
 
     public function about(): View
@@ -926,7 +863,7 @@ class WebsiteController extends Controller
                 JsonLd::collectionPage(
                     route('notices'),
                     'Notice Board — Resma International School, Gopalganj',
-                    'Exam schedules, holidays and admission notices from Resma International School, Gopalganj.',
+                    'Holidays and admission notices from Resma International School, Gopalganj.',
                     $notices->getCollection()->map(
                         fn (Notice $notice): string => route('notices.single', $notice->slug)
                     )->all(),
@@ -987,11 +924,12 @@ class WebsiteController extends Controller
             'title' => Seo::composeTitle($notice->title),
             'description' => Seo::excerpt($notice->content, 160),
             'type' => 'article',
+            'image' => $notice->imageUrl(),
             'schema' => [
                 JsonLd::article(
                     $notice->title,
                     $notice->content,
-                    null,
+                    $notice->imageUrl(),
                     ($notice->published_at ?? $notice->created_at)?->toAtomString(),
                 ),
             ],

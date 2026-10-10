@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Parent;
 
 use App\Enums\AttendanceStatus;
 use App\Http\Controllers\Controller;
-use App\Models\Exam;
-use App\Models\ExamResult;
 use App\Models\FeeInvoice;
 use App\Models\FeePayment;
 use App\Models\Notice;
@@ -31,7 +29,6 @@ class ParentController extends Controller
             'user',
             'classRoom',
             'attendances' => fn ($q) => $q->latest('date')->take(30),
-            'examResults' => fn ($q) => $q->with(['exam', 'subject'])->latest(),
             'feeInvoices' => fn ($q) => $q->with('feeStructure')->latest(),
             'bus',
         ])->findOrFail($id);
@@ -152,32 +149,5 @@ class ParentController extends Controller
             ->paginate(15);
 
         return view('parent.notices.index', compact('notices'));
-    }
-
-    public function exams(Request $request): View
-    {
-        $parent = auth()->user();
-        $children = $parent->parentStudents()->with('classRoom')->get();
-
-        $selectedChildId = $request->get('student_id');
-        $examResults = collect();
-        $exams = collect();
-
-        if ($selectedChildId && $children->firstWhere('id', $selectedChildId)) {
-            $student = $children->firstWhere('id', $selectedChildId);
-
-            $exams = Exam::where('class_id', $student->class_id)
-                ->with('academicYear')
-                ->latest()
-                ->get();
-
-            $examResults = ExamResult::with(['exam', 'subject'])
-                ->where('student_id', $selectedChildId)
-                ->latest()
-                ->get()
-                ->groupBy('exam_id');
-        }
-
-        return view('parent.exams.index', compact('children', 'examResults', 'exams', 'selectedChildId'));
     }
 }

@@ -4,7 +4,6 @@ use App\Features\Auth\Http\Controllers\AuthController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\BookController;
 use App\Http\Controllers\Api\ClassController;
-use App\Http\Controllers\Api\ExamController;
 use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\NoticeController;
 use App\Http\Controllers\Api\PayrollController;
@@ -28,7 +27,6 @@ Route::middleware(['auth:api', 'throttle:api', 'role:admin,teacher'])->group(fun
     Route::resource('classes', ClassController::class)->names('api.classes');
     Route::resource('subjects', SubjectController::class)->names('api.subjects');
     Route::resource('attendance', AttendanceController::class)->names('api.attendance');
-    Route::resource('exams', ExamController::class)->names('api.exams');
     Route::resource('notices', NoticeController::class)->names('api.notices');
     Route::resource('books', BookController::class)->names('api.books');
 });

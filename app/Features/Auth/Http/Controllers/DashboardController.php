@@ -23,10 +23,25 @@ class DashboardController extends Controller
         $feesCollected = FeePayment::sum('amount');
         $feesPending = FeeInvoice::whereIn('status', [FeeStatus::Pending, FeeStatus::Partial, FeeStatus::Overdue])->sum('amount');
 
+        $activeStudents = Student::where('is_active', true)->count();
+        $newStudentsThisMonth = Student::where('is_active', true)
+            ->where('created_at', '>=', now()->startOfMonth())
+            ->count();
+
+        $activeTeachers = User::where('role', 'teacher')->where('is_active', true)->count();
+        $newTeachersThisMonth = User::where('role', 'teacher')->where('is_active', true)
+            ->where('created_at', '>=', now()->startOfMonth())
+            ->count();
+
+        $totalClasses = ClassRoom::count();
+
         $stats = [
-            'total_students' => Student::where('is_active', true)->count(),
-            'total_teachers' => User::where('role', 'teacher')->where('is_active', true)->count(),
-            'total_classes' => ClassRoom::count(),
+            'total_students' => $activeStudents,
+            'student_growth' => $this->growthPercent($activeStudents, $newStudentsThisMonth),
+            'total_teachers' => $activeTeachers,
+            'teacher_growth' => $this->growthPercent($activeTeachers, $newTeachersThisMonth),
+            'total_classes' => $totalClasses,
+            'students_per_class' => $totalClasses > 0 ? round($activeStudents / $totalClasses, 1) : 0,
             'total_staff' => Staff::count(),
             'total_notices' => Notice::where('is_active', true)->count(),
             'fees_collected' => $feesCollected,
@@ -46,6 +61,20 @@ class DashboardController extends Controller
         ];
 
         return view('admin.dashboard', compact('stats'));
+    }
+
+    /**
+     * Percentage change of a total after adding this month's new records.
+     */
+    private function growthPercent(int $total, int $added): float
+    {
+        $previous = $total - $added;
+
+        if ($previous <= 0) {
+            return $added > 0 ? 100.0 : 0.0;
+        }
+
+        return round(($added / $previous) * 100, 1);
     }
 
     public function parentDashboard(Request $request): View

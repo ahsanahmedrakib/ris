@@ -29,7 +29,6 @@ class SubjectController extends Controller
         return response()->json([
             'id' => $subject->id,
             'name' => $subject->name,
-            'code' => $subject->code,
             'class_name' => $subject->classRoom?->name ?? '-',
             'teacher_name' => $subject->teacher?->name ?? '-',
         ]);
@@ -39,14 +38,11 @@ class SubjectController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:20|unique:subjects,code',
             'class_id' => 'required|exists:classes,id',
             'teacher_id' => 'required|exists:users,id',
         ], [
             'name.required' => 'বিষয়ের নাম আবশ্যক।',
             'name.string' => 'বিষয়ের নাম অবশ্যই একটি স্ট্রিং হতে হবে।',
-            'code.required' => 'বিষয় কোড আবশ্যক।',
-            'code.unique' => 'এই বিষয় কোড ইতিমধ্যে বিদ্যমান।',
             'class_id.required' => 'শ্রেণি নির্বাচন আবশ্যক।',
             'class_id.exists' => 'নির্বাচিত শ্রেণি বিদ্যমান নেই।',
             'teacher_id.required' => 'শিক্ষক নির্বাচন আবশ্যক।',
@@ -71,7 +67,6 @@ class SubjectController extends Controller
         return response()->json([
             'id' => $subject->id,
             'name' => $subject->name ?? '',
-            'code' => $subject->code ?? '',
             'class_id' => $subject->class_id,
             'teacher_id' => $subject->teacher_id,
         ]);
@@ -83,13 +78,10 @@ class SubjectController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'code' => "required|string|max:20|unique:subjects,code,{$subject->id}",
             'class_id' => 'required|exists:classes,id',
             'teacher_id' => 'required|exists:users,id',
         ], [
             'name.required' => 'বিষয়ের নাম আবশ্যক।',
-            'code.required' => 'বিষয় কোড আবশ্যক।',
-            'code.unique' => 'এই বিষয় কোড ইতিমধ্যে বিদ্যমান।',
             'class_id.required' => 'শ্রেণি নির্বাচন আবশ্যক।',
             'class_id.exists' => 'নির্বাচিত শ্রেণি বিদ্যমান নেই।',
             'teacher_id.required' => 'শিক্ষক নির্বাচন আবশ্যক।',
@@ -114,7 +106,6 @@ class SubjectController extends Controller
 
             $dependencies = [
                 'পরীক্ষার ফলাফল' => $subject->examResults()->count(),
-                'ক্লাস রুটিন' => $subject->classRoutines()->count(),
             ];
 
             $existing = array_filter($dependencies, fn (int $count) => $count > 0);

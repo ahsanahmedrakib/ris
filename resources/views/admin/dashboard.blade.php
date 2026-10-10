@@ -48,16 +48,28 @@
                         </svg>
                     </div>
                 </div>
+                @php $studentGrowth = $stats['student_growth'] ?? 0; @endphp
                 <div class="flex items-center gap-1.5 mt-3">
-                    <span
-                        class="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                        </svg>
-                        +12%
-                    </span>
-                    <span class="text-xs text-gray-400">গত মাস থেকে</span>
+                    @if ($studentGrowth > 0)
+                        <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                            </svg>
+                            +{{ $studentGrowth }}%
+                        </span>
+                        <span class="text-xs text-gray-400">গত মাস থেকে</span>
+                    @elseif ($studentGrowth < 0)
+                        <span class="inline-flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                            </svg>
+                            {{ $studentGrowth }}%
+                        </span>
+                        <span class="text-xs text-gray-400">গত মাস থেকে</span>
+                    @else
+                        <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full">স্থির</span>
+                        <span class="text-xs text-gray-400">কোনো পরিবর্তন নেই</span>
+                    @endif
                 </div>
             </div>
 
@@ -76,16 +88,28 @@
                         </svg>
                     </div>
                 </div>
+                @php $teacherGrowth = $stats['teacher_growth'] ?? 0; @endphp
                 <div class="flex items-center gap-1.5 mt-3">
-                    <span
-                        class="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                        </svg>
-                        +5%
-                    </span>
-                    <span class="text-xs text-gray-400">গত মাস থেকে</span>
+                    @if ($teacherGrowth > 0)
+                        <span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                            </svg>
+                            +{{ $teacherGrowth }}%
+                        </span>
+                        <span class="text-xs text-gray-400">গত মাস থেকে</span>
+                    @elseif ($teacherGrowth < 0)
+                        <span class="inline-flex items-center gap-1 text-xs font-medium text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                            </svg>
+                            {{ $teacherGrowth }}%
+                        </span>
+                        <span class="text-xs text-gray-400">গত মাস থেকে</span>
+                    @else
+                        <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full">স্থির</span>
+                        <span class="text-xs text-gray-400">কোনো পরিবর্তন নেই</span>
+                    @endif
                 </div>
             </div>
 
@@ -105,11 +129,33 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 mt-3">
-                    <span
-                        class="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full">
-                        স্থির
+                    <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full">
+                        গড় {{ $stats['students_per_class'] ?? 0 }} জন/শ্রেণি
                     </span>
-                    <span class="text-xs text-gray-400">কোনো পরিবর্তন নেই</span>
+                    <span class="text-xs text-gray-400">চলতি হিসাব</span>
+                </div>
+            </div>
+
+            {{-- মোট কর্মী --}}
+            <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">মোট কর্মী</p>
+                        <p class="text-2xl font-heading font-bold text-gray-900 mt-1">
+                            {{ number_format($stats['total_staff'] ?? 0) }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 8a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 mt-3">
+                    <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full">
+                        মোট {{ number_format($stats['total_staff'] ?? 0) }} জন
+                    </span>
+                    <span class="text-xs text-gray-400">শিক্ষক ও কর্মচারী</span>
                 </div>
             </div>
 
@@ -141,18 +187,6 @@
                     </svg>
                 </div>
                 <span class="text-xs font-medium text-gray-600">উপস্থিতি</span>
-            </a>
-            <a href="{{ route('admin.exams.index') }}"
-                class="flex flex-col items-center gap-2 p-4 bg-white rounded-xl border border-gray-200 hover:border-ris-primary hover:shadow-md transition-all text-center group">
-                <div
-                    class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center group-hover:bg-ris-primary/10 transition-colors">
-                    <svg class="w-5 h-5 text-amber-600 group-hover:text-ris-primary transition-colors" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                </div>
-                <span class="text-xs font-medium text-gray-600">পরীক্ষা</span>
             </a>
             <a href="{{ route('admin.fees.index') }}"
                 class="flex flex-col items-center gap-2 p-4 bg-white rounded-xl border border-gray-200 hover:border-ris-primary hover:shadow-md transition-all text-center group">
@@ -412,50 +446,6 @@
                     @endforelse
                 </div>
             </div>
-
-            {{-- Fee Collection Summary --}}
-            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                <div class="px-5 py-4 border-b border-gray-100">
-                    <h2 class="font-heading font-semibold text-gray-900">ফি সংগ্রহ সারসংক্ষেপ</h2>
-                </div>
-                <div class="p-5 space-y-4">
-                    <div>
-                        <div class="flex items-center justify-between text-sm mb-1.5">
-                            <span class="text-gray-600">সংগৃহীত</span>
-                            <span
-                                class="font-medium text-emerald-600">৳{{ number_format($stats['fees_collected'] ?? 0) }}</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-emerald-500 rounded-full"
-                                style="width: {{ ($stats['fees_total'] ?? 0) > 0 ? (($stats['fees_collected'] ?? 0) / ($stats['fees_total'] ?? 1)) * 100 : 0 }}%">
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex items-center justify-between text-sm mb-1.5">
-                            <span class="text-gray-600">বকেয়</span>
-                            <span
-                                class="font-medium text-amber-600">৳{{ number_format($stats['fees_pending'] ?? 0) }}</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-amber-500 rounded-full"
-                                style="width: {{ ($stats['fees_total'] ?? 0) > 0 ? (($stats['fees_pending'] ?? 0) / ($stats['fees_total'] ?? 1)) * 100 : 0 }}%">
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex items-center justify-between text-sm mb-1.5">
-                            <span class="text-gray-600">মোট</span>
-                            <span class="font-medium text-gray-900">৳{{ number_format($stats['fees_total'] ?? 0) }}</span>
-                        </div>
-                    </div>
-                    <hr class="border-gray-100">
-                    <a href="{{ route('admin.fees.index') }}"
-                        class="block text-center text-sm font-medium text-ris-primary hover:text-ris-dark transition-colors">ফি
-                        ব্যবস্থাপনায় যান →</a>
-                </div>
-            </div>
-
         </div>
 
         {{-- Recent Admissions --}}
@@ -496,7 +486,9 @@
                                 </td>
                                 <td class="px-5 py-3">
                                     <span
-                                        class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">সক্রিয়</span>
+                                        class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{ $student->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600' }}">
+                                        {{ $student->is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়' }}
+                                    </span>
                                 </td>
                             </tr>
                         @empty

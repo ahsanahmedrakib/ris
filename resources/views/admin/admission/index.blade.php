@@ -123,11 +123,6 @@
                                     <a href="{{ route('admin.admission.pdf', $admission) }}" target="_blank" class="p-1.5 rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100 transition-colors" title="PDF প্রিন্ট">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                                     </a>
-                                    @if($admission->student)
-                                        <a href="{{ route('student.id-card', $admission->student) }}" target="_blank" class="p-1.5 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors" title="ID কার্ড">
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5l-2-2z"/></svg>
-                                        </a>
-                                    @endif
                                     <form method="POST" action="{{ route('admin.admission.destroy', $admission) }}" @submit="if (! confirm('আপনি কি নিশ্চিত এই ভর্তি আবেদনটি মুছে ফেলতে চান?')) $event.preventDefault()">
                                         @csrf
                                         @method('DELETE')

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\FeeStatus;
-use App\Enums\FeeType;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
 use App\Models\ClassRoom;
@@ -11,10 +10,12 @@ use App\Models\FeeInvoice;
 use App\Models\FeePayment;
 use App\Models\FeeStructure;
 use App\Models\Student;
+use App\Support\NumberConverter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class FeeController extends Controller
@@ -42,17 +43,40 @@ class FeeController extends Controller
         $classes = ClassRoom::get();
         $currentSessionYear = AcademicYear::currentSession();
         $academicYears = AcademicYear::forSessionDropdown();
-        $feeTypes = FeeType::cases();
 
-        return view('admin.fees.structures', compact('structures', 'classes', 'academicYears', 'feeTypes', 'currentSessionYear'));
+        return view('admin.fees.structures', compact('structures', 'classes', 'academicYears', 'currentSessionYear'));
     }
 
     public function storeStructure(Request $request): RedirectResponse
     {
-        $validated = $request->validate($this->structureRules(), $this->structureMessages());
+        // Amounts may be typed with Bengali digits (e.g. ২০০০), so fold them to
+        // ASCII before the numeric rule runs.
+        $request->merge([
+            'items' => collect($request->input('items', []))
+                ->map(function ($item) {
+                    if (is_array($item) && array_key_exists('amount', $item)) {
+                        $item['amount'] = $this->normalizeAmount($item['amount']);
+                    }
+
+                    return $item;
+                })
+                ->all(),
+        ]);
+
+        $validated = $request->validate($this->storeStructureRules(), $this->structureMessages());
 
         try {
-            FeeStructure::create($validated);
+            DB::transaction(function () use ($validated): void {
+                foreach ($validated['items'] as $item) {
+                    FeeStructure::create([
+                        'class_id' => $validated['class_id'],
+                        'academic_year_id' => $validated['academic_year_id'],
+                        'fee_type' => $item['fee_type'],
+                        'amount' => $item['amount'],
+                        'description' => $item['description'] ?? null,
+                    ]);
+                }
+            });
 
             return redirect()->route('admin.fees.structures')
                 ->with('success', 'ফি কাঠামো সফলভাবে তৈরি হয়েছে।');
@@ -76,6 +100,8 @@ class FeeController extends Controller
 
     public function updateStructure(Request $request, FeeStructure $feeStructure): RedirectResponse
     {
+        $request->merge(['amount' => $this->normalizeAmount($request->input('amount'))]);
+
         $validated = $request->validate($this->structureRules(), $this->structureMessages());
 
         try {
@@ -245,6 +271,15 @@ class FeeController extends Controller
     }
 
     /**
+     * Fold Bengali (and Arabic-Indic) digits and grouping separators into a
+     * plain ASCII number string so the numeric validation and column accept it.
+     */
+    private function normalizeAmount(mixed $amount): string
+    {
+        return str_replace([',', ' '], '', (string) NumberConverter::toAscii($amount));
+    }
+
+    /**
      * @return array<string, string>
      */
     private function structureRules(): array
@@ -252,9 +287,27 @@ class FeeController extends Controller
         return [
             'class_id' => 'required|exists:classes,id',
             'academic_year_id' => 'required|exists:academic_years,id',
-            'fee_type' => 'required|string|in:tuition,transport,library,exam,others',
+            'fee_type' => 'required|string|max:100',
             'amount' => 'required|numeric|min:0',
             'description' => 'nullable|string|max:500',
+        ];
+    }
+
+    /**
+     * The create form posts one class together with a repeatable list of fee
+     * rows, so a whole class fee schedule is saved in a single submission.
+     *
+     * @return array<string, mixed>
+     */
+    private function storeStructureRules(): array
+    {
+        return [
+            'class_id' => 'required|exists:classes,id',
+            'academic_year_id' => 'required|exists:academic_years,id',
+            'items' => 'required|array|min:1',
+            'items.*.fee_type' => 'required|string|max:100',
+            'items.*.amount' => 'required|numeric|min:0',
+            'items.*.description' => 'nullable|string|max:500',
         ];
     }
 
@@ -269,10 +322,17 @@ class FeeController extends Controller
             'academic_year_id.required' => 'শিক্ষাবর্ষ নির্বাচন আবশ্যক।',
             'academic_year_id.exists' => 'নির্বাচিত শিক্ষাবর্ষ বিদ্যমান নেই।',
             'fee_type.required' => 'ফি-এর ধরন আবশ্যক।',
-            'fee_type.in' => 'সঠিক ফি-এর ধরন নির্বাচন করুন।',
+            'fee_type.max' => 'ফি-এর ধরন ১০০ অক্ষরের বেশি হতে পারবে না।',
             'amount.required' => 'পরিমাণ আবশ্যক।',
             'amount.numeric' => 'পরিমাণ অবশ্যই একটি সংখ্যা হতে হবে।',
             'amount.min' => 'পরিমাণ ০ এর বেশি হতে হবে।',
+            'items.required' => 'কমপক্ষে একটি ফি যোগ করুন।',
+            'items.min' => 'কমপক্ষে একটি ফি যোগ করুন।',
+            'items.*.fee_type.required' => 'ফি-এর ধরন আবশ্যক।',
+            'items.*.fee_type.max' => 'ফি-এর ধরন ১০০ অক্ষরের বেশি হতে পারবে না।',
+            'items.*.amount.required' => 'পরিমাণ আবশ্যক।',
+            'items.*.amount.numeric' => 'পরিমাণ অবশ্যই একটি সংখ্যা হতে হবে।',
+            'items.*.amount.min' => 'পরিমাণ ০ এর বেশি হতে হবে।',
         ];
     }
 }

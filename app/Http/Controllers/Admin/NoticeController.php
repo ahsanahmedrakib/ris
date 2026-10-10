@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Notice;
 use App\Support\HtmlSanitizer;
+use App\Support\Media;
 use App\Support\XlsxExport;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -51,7 +53,9 @@ class NoticeController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('notices', 'slug')],
-            'content' => 'required|string',
+            'content' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'attachment' => 'nullable|file|mimes:pdf|max:10240',
             'type' => 'required|string|in:notice,event,holiday',
             'category' => 'nullable|string|in:admission,exam,holiday,general',
             'target_role' => 'nullable|string|in:admin,teacher,student,parent,all',
@@ -61,21 +65,35 @@ class NoticeController extends Controller
         ], [
             'title.required' => 'নোটিফিকেশনের শিরোনাম আবশ্যক।',
             'title.string' => 'শিরোনাম অবশ্যই একটি স্ট্রিং হতে হবে।',
-            'content.required' => 'নোটিফিকেশনের বিষয়বস্তু আবশ্যক।',
             'type.required' => 'নোটিফিকেশনের ধরন আবশ্যক।',
             'type.in' => 'সঠিক নোটিফিকেশনের ধরন নির্বাচন করুন।',
             'category.in' => 'সঠিক নোটিফিকেশনের ক্যাটাগরি নির্বাচন করুন।',
             'slug.unique' => 'এই ঠিকানাটি (slug) ইতিমধ্যে ব্যবহার করা হয়েছে।',
             'expires_at.after_or_equal' => 'মেয়াদ শেষের তারিখ প্রকাশের তারিখের পরে হতে হবে।',
+            'image.image' => 'সঠিক ছবি আপলোড করুন।',
+            'image.mimes' => 'ছবির ফরম্যাট jpeg, jpg, png বা webp হতে হবে।',
+            'image.max' => 'ছবির আকার ৫ এমবির বেশি হতে পারবে না।',
+            'attachment.mimes' => 'সংযুক্তি অবশ্যই একটি PDF ফাইল হতে হবে।',
+            'attachment.max' => 'PDF ফাইলের আকার ১০ এমবির বেশি হতে পারবে না।',
         ]);
 
         try {
             $validated['category'] = $validated['category'] ?? 'general';
             $validated['target_role'] = $validated['target_role'] ?? 'all';
-            $validated['content'] = HtmlSanitizer::clean($validated['content']);
+            $validated['content'] = filled($validated['content'] ?? null)
+                ? HtmlSanitizer::clean($validated['content'])
+                : null;
             $validated['published_by'] = Auth::id();
             $validated['published_at'] = $validated['published_at'] ?? now();
             $validated['is_active'] = $validated['is_active'] ?? true;
+
+            if ($request->hasFile('image')) {
+                $validated['image'] = Media::storeImage($request->file('image'), 'notices');
+            }
+
+            if ($request->hasFile('attachment')) {
+                $validated['attachment'] = Media::storeFile($request->file('attachment'), 'notices');
+            }
 
             // The model assigns a serial address (notice-{id}), so an empty
             // field here means "whatever the model decides", not "no slug at all".
@@ -119,6 +137,9 @@ class NoticeController extends Controller
             'id' => $notice->id,
             'title' => $notice->title,
             'content' => $notice->content,
+            'image' => $notice->imageUrl(),
+            'attachment' => $notice->attachmentUrl(),
+            'attachment_name' => $notice->attachment ? basename($notice->attachment) : null,
             'type' => $notice->type,
             'type_label' => $notice->type === 'event' ? 'অনুষ্ঠান' : ($notice->type === 'holiday' ? 'ছুটি' : 'নোটিশ'),
             'category' => $notice->category,
@@ -143,6 +164,9 @@ class NoticeController extends Controller
             'title' => $notice->title,
             'slug' => $notice->slug,
             'content' => $notice->content,
+            'image' => $notice->imageUrl(),
+            'attachment' => $notice->attachmentUrl(),
+            'attachment_name' => $notice->attachment ? basename($notice->attachment) : null,
             'type' => $notice->type,
             'category' => $notice->category ?? 'general',
             'target_role' => $notice->target_role ?? 'all',
@@ -161,7 +185,11 @@ class NoticeController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('notices', 'slug')->ignore($notice->id)],
-            'content' => 'required|string',
+            'content' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
+            'attachment' => 'nullable|file|mimes:pdf|max:10240',
+            'remove_image' => 'nullable|boolean',
+            'remove_attachment' => 'nullable|boolean',
             'type' => 'required|string|in:notice,event,holiday',
             'category' => 'nullable|string|in:admission,exam,holiday,general',
             'target_role' => 'nullable|string|in:admin,teacher,student,parent,all',
@@ -170,16 +198,44 @@ class NoticeController extends Controller
             'is_active' => 'boolean',
         ], [
             'title.required' => 'নোটিফিকেশনের শিরোনাম আবশ্যক।',
-            'content.required' => 'নোটিফিকেশনের বিষয়বস্তু আবশ্যক।',
             'type.required' => 'নোটিফিকেশনের ধরন আবশ্যক।',
             'type.in' => 'সঠিক নোটিফিকেশনের ধরন নির্বাচন করুন।',
             'category.in' => 'সঠিক নোটিফিকেশনের ক্যাটাগরি নির্বাচন করুন।',
             'slug.unique' => 'এই ঠিকানাটি (slug) ইতিমধ্যে ব্যবহার করা হয়েছে।',
+            'image.image' => 'সঠিক ছবি আপলোড করুন।',
+            'image.mimes' => 'ছবির ফরম্যাট jpeg, jpg, png বা webp হতে হবে।',
+            'image.max' => 'ছবির আকার ৫ এমবির বেশি হতে পারবে না।',
+            'attachment.mimes' => 'সংযুক্তি অবশ্যই একটি PDF ফাইল হতে হবে।',
+            'attachment.max' => 'PDF ফাইলের আকার ১০ এমবির বেশি হতে পারবে না।',
         ]);
 
         try {
             $validated['category'] = $validated['category'] ?? $notice->category ?? 'general';
-            $validated['content'] = HtmlSanitizer::clean($validated['content']);
+            $validated['content'] = filled($validated['content'] ?? null)
+                ? HtmlSanitizer::clean($validated['content'])
+                : null;
+
+            unset($validated['remove_image'], $validated['remove_attachment']);
+
+            if ($request->hasFile('image')) {
+                if ($notice->image) {
+                    Storage::disk(Media::IMAGES)->delete($notice->image);
+                }
+                $validated['image'] = Media::storeImage($request->file('image'), 'notices');
+            } elseif ($request->boolean('remove_image') && $notice->image) {
+                Storage::disk(Media::IMAGES)->delete($notice->image);
+                $validated['image'] = null;
+            }
+
+            if ($request->hasFile('attachment')) {
+                if ($notice->attachment) {
+                    Storage::disk(Media::FILES)->delete($notice->attachment);
+                }
+                $validated['attachment'] = Media::storeFile($request->file('attachment'), 'notices');
+            } elseif ($request->boolean('remove_attachment') && $notice->attachment) {
+                Storage::disk(Media::FILES)->delete($notice->attachment);
+                $validated['attachment'] = null;
+            }
 
             // A blank field leaves the published address alone. Retyping a title
             // must not invalidate a link that has already been shared.
@@ -242,7 +298,7 @@ class NoticeController extends Controller
             Notice::CATEGORIES[$notice->category] ?? $notice->category ?? 'সাধারণ',
             $notice->type === 'event' ? 'অনুষ্ঠান' : ($notice->type === 'holiday' ? 'ছুটি' : 'নোটিশ'),
             $notice->target_role === 'all' ? 'সকল' : ($notice->target_role === 'teacher' ? 'শিক্ষক' : ($notice->target_role === 'parent' ? 'অভিভাবক' : 'ছাত্র')),
-            strip_tags($notice->content),
+            strip_tags((string) $notice->content),
             $notice->published_at?->format('d/m/Y H:i') ?? '-',
             $notice->is_active ? 'সক্রিয়' : 'নিষ্ক্রিয়',
         ])->all();

@@ -134,31 +134,34 @@
 
             <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 reveal-stagger">
                 @foreach ($statItems as $stat)
-                    <div
-                        class="group relative overflow-hidden rounded-3xl bg-linear-to-br {{ $stat['theme'] }} p-6 sm:p-8 text-white shadow-lg shadow-ris-dark/5 hover:-translate-y-2 hover:shadow-2xl transition-all duration-500 reveal">
-                        {{-- Decorative glows --}}
+                    <div class="reveal">
                         <div
-                            class="absolute -top-10 -right-10 w-28 h-28 bg-white/10 rounded-full transition-transform duration-500 group-hover:scale-150 pointer-events-none">
-                        </div>
-                        <div
-                            class="absolute -bottom-12 -left-6 w-32 h-32 bg-black/10 rounded-full transition-transform duration-500 group-hover:scale-125 pointer-events-none">
-                        </div>
+                            class="card-lift group relative h-full overflow-hidden rounded-3xl bg-linear-to-br {{ $stat['theme'] }} p-6 sm:p-8 text-white shadow-lg shadow-ris-dark/5 hover:-translate-y-2 hover:shadow-2xl">
+                            {{-- Decorative glows --}}
+                            <div
+                                class="absolute -top-10 -right-10 w-28 h-28 bg-white/10 rounded-full transition-transform duration-500 group-hover:scale-150 pointer-events-none">
+                            </div>
+                            <div
+                                class="absolute -bottom-12 -left-6 w-32 h-32 bg-black/10 rounded-full transition-transform duration-500 group-hover:scale-125 pointer-events-none">
+                            </div>
 
-                        <div class="relative">
-                            <div
-                                class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center ring-1 ring-white/25 group-hover:bg-white/25 group-hover:rotate-6 transition-all duration-500">
-                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    {!! $stat['icon'] !!}
-                                </svg>
+                            <div class="relative">
+                                <div
+                                    class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center ring-1 ring-white/25 group-hover:bg-white/25 group-hover:rotate-6 transition-all duration-500">
+                                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        {!! $stat['icon'] !!}
+                                    </svg>
+                                </div>
+                                <div class="mt-6 font-heading font-bold text-3xl sm:text-4xl leading-tight">
+                                    <span data-count="{{ $stat['value'] }}">০</span><span
+                                        class="text-white/80">{{ $stat['suffix'] }}</span>
+                                </div>
+                                <div
+                                    class="mt-3 h-1 w-10 rounded-full bg-white/40 transition-all duration-500 group-hover:w-16 group-hover:bg-white/70">
+                                </div>
+                                <div
+                                    class="mt-3 text-sm sm:text-base font-medium text-white/90">{{ $stat['label'] }}</div>
                             </div>
-                            <div class="mt-6 font-heading font-bold text-3xl sm:text-4xl leading-tight">
-                                <span data-count="{{ $stat['value'] }}">০</span><span
-                                    class="text-white/80">{{ $stat['suffix'] }}</span>
-                            </div>
-                            <div
-                                class="mt-3 h-1 w-10 rounded-full bg-white/40 transition-all duration-500 group-hover:w-16 group-hover:bg-white/70">
-                            </div>
-                            <div class="mt-3 text-sm sm:text-base font-medium text-white/90">{{ $stat['label'] }}</div>
                         </div>
                     </div>
                 @endforeach
@@ -381,37 +384,31 @@
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal-stagger">
                 @foreach ($programs as $program)
-                    <div
-                        class="program-card group relative bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 hover:-translate-y-2 reveal">
-                        {{-- Card front --}}
+                    <div class="reveal">
                         <div
-                            class="relative h-48 bg-linear-to-br {{ $program['color'] }} flex items-center justify-center">
-                            <div class="absolute inset-0 bg-black/10 transition-opacity duration-300 group-hover:opacity-0">
-                            </div>
-                            <svg class="w-16 h-16 text-white relative z-10 drop-shadow-lg transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6"
-                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                {!! $program['icon'] !!}
-                            </svg>
-                            <div class="absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-white to-transparent">
-                            </div>
-                        </div>
-                        <div class="p-6 text-center">
-                            <h3
-                                class="font-heading font-bold text-lg text-ris-dark transition-colors duration-300 group-hover:text-ris-primary">
-                                {{ $program['title'] }}</h3>
-                            <p class="text-xs font-heading text-ris-primary font-semibold mt-1">{{ $program['range'] }}
-                            </p>
-                            <p class="mt-3 text-sm text-gray-500 leading-relaxed transition-colors duration-300 group-hover:text-gray-600">
-                                {{ $program['desc'] }}</p>
-                            <a href="{{ route('admission') }}"
-                                class="inline-flex items-center gap-1 mt-4 text-sm font-medium text-ris-primary hover:text-ris-dark transition-colors">
-                                বিস্তারিত
-                                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                            class="card-lift program-card group relative h-full bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-2">
+                            {{-- Card front --}}
+                            <div
+                                class="relative h-48 bg-linear-to-br {{ $program['color'] }} flex items-center justify-center">
+                                <div
+                                    class="absolute inset-0 bg-black/10 transition-opacity duration-300 group-hover:opacity-0">
+                                </div>
+                                <svg class="w-16 h-16 text-white relative z-10 drop-shadow-lg transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6"
                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                                    {!! $program['icon'] !!}
                                 </svg>
-                            </a>
+                                <div class="absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-white to-transparent">
+                                </div>
+                            </div>
+                            <div class="p-6 text-center">
+                                <h3
+                                    class="font-heading font-bold text-lg text-ris-dark transition-colors duration-300 group-hover:text-ris-primary">
+                                    {{ $program['title'] }}</h3>
+                                <p class="text-xs font-heading text-ris-primary font-semibold mt-1">{{ $program['range'] }}
+                                </p>
+                                <p class="mt-3 text-sm text-gray-500 leading-relaxed transition-colors duration-300 group-hover:text-gray-600">
+                                    {{ $program['desc'] }}</p>
+                            </div>
                         </div>
                     </div>
                 @endforeach
