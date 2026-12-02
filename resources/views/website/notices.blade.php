@@ -20,7 +20,9 @@
             @if (!empty($notices) && $notices->count() > 0)
                 <div class="space-y-6 reveal-stagger">
                     @foreach ($notices as $notice)
-                        <div class="card p-6 sm:p-8 group hover:-translate-y-0.5 reveal">
+                        @php($noticeUrl = $notice->slug ? route('notices.single', $notice->slug) : null)
+                        <{{ $noticeUrl ? 'a' : 'div' }} @if ($noticeUrl) href="{{ $noticeUrl }}" @endif
+                            class="card block p-6 sm:p-8 group hover:-translate-y-0.5 reveal {{ $noticeUrl ? 'cursor-pointer' : '' }}">
                             <div class="flex items-start gap-4">
                                 <div
                                     class="w-14 h-14 shrink-0 rounded-2xl bg-ris-primary/10 flex items-center justify-center group-hover:bg-ris-primary transition-all duration-300">
@@ -31,19 +33,14 @@
                                     </svg>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <h3 class="font-heading font-bold text-lg text-ris-dark">
-                                        @if ($notice->slug)
-                                            <a href="{{ route('notices.single', $notice->slug) }}"
-                                                class="hover:text-ris-primary transition-colors">{{ $notice->title }}</a>
-                                        @else
-                                            {{ $notice->title }}
-                                        @endif
+                                    <h3 class="font-heading font-bold text-lg text-ris-dark group-hover:text-ris-primary transition-colors">
+                                        {{ $notice->title }}
                                     </h3>
                                     <p class="mt-1 text-sm text-ris-gray">{{ $notice->created_at->format('d M, Y') }}</p>
                                     <div class="mt-3 text-gray-600 leading-relaxed prose prose-sm max-w-none">{!! \App\Support\HtmlSanitizer::clean($notice->content) !!}</div>
                                 </div>
                             </div>
-                        </div>
+                        </{{ $noticeUrl ? 'a' : 'div' }}>
                     @endforeach
                 </div>
 
