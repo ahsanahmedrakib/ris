@@ -43,11 +43,11 @@ class NoticeController extends Controller
             $notice = Notice::create($validated);
 
             return response()->json([
-                'message' => 'নোটিফিকেশন সফলভাবে প্রকাশিত হয়েছে।',
+                'message' => 'নোটিশ সফলভাবে প্রকাশিত হয়েছে।',
                 'notice' => new NoticeResource($notice->load('publisher')),
             ], 201);
         } catch (\Exception $e) {
-            return response()->json(['message' => 'নোটিফিকেশন প্রকাশ করতে সমস্যা হয়েছে।'], 500);
+            return response()->json(['message' => 'নোটিশ প্রকাশ করতে সমস্যা হয়েছে।'], 500);
         }
     }
 
@@ -72,11 +72,11 @@ class NoticeController extends Controller
             $notice->update($validated);
 
             return response()->json([
-                'message' => 'নোটিফিকেশন সফলভাবে আপডেট হয়েছে।',
+                'message' => 'নোটিশ সফলভাবে আপডেট হয়েছে।',
                 'notice' => new NoticeResource($notice->fresh()->load('publisher')),
             ]);
         } catch (\Exception $e) {
-            return response()->json(['message' => 'নোটিফিকেশন আপডেট করতে সমস্যা হয়েছে।'], 500);
+            return response()->json(['message' => 'নোটিশ আপডেট করতে সমস্যা হয়েছে।'], 500);
         }
     }
 
@@ -85,9 +85,9 @@ class NoticeController extends Controller
         try {
             Notice::findOrFail($id)->delete();
 
-            return response()->json(['message' => 'নোটিফিকেশন সফলভাবে মুছে ফেলা হয়েছে।']);
+            return response()->json(['message' => 'নোটিশ সফলভাবে মুছে ফেলা হয়েছে।']);
         } catch (\Exception $e) {
-            return response()->json(['message' => 'নোটিফিকেশন মুছে ফেলতে সমস্যা হয়েছে।'], 500);
+            return response()->json(['message' => 'নোটিশ মুছে ফেলতে সমস্যা হয়েছে।'], 500);
         }
     }
 }

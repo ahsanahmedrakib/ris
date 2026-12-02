@@ -104,10 +104,10 @@ class NoticeController extends Controller
             Notice::create($validated);
 
             return redirect()->route('admin.notices.index')
-                ->with('success', 'নোটিফিকেশন সফলভাবে প্রকাশিত হয়েছে।');
+                ->with('success', 'নোটিশ সফলভাবে প্রকাশিত হয়েছে।');
         } catch (\Exception $e) {
             return back()->withInput()
-                ->with('error', 'নোটিফিকেশন প্রকাশ করতে সমস্যা হয়েছে। '.$e->getMessage());
+                ->with('error', 'নোটিশ প্রকাশ করতে সমস্যা হয়েছে। '.$e->getMessage());
         }
     }
 
@@ -246,10 +246,10 @@ class NoticeController extends Controller
             $notice->update($validated);
 
             return redirect()->route('admin.notices.index')
-                ->with('success', 'নোটিফিকেশন সফলভাবে আপডেট হয়েছে।');
+                ->with('success', 'নোটিশ সফলভাবে আপডেট হয়েছে।');
         } catch (\Exception $e) {
             return back()->withInput()
-                ->with('error', 'নোটিফিকেশন আপডেট করতে সমস্যা হয়েছে। '.$e->getMessage());
+                ->with('error', 'নোটিশ আপডেট করতে সমস্যা হয়েছে। '.$e->getMessage());
         }
     }
 
@@ -259,10 +259,10 @@ class NoticeController extends Controller
             Notice::findOrFail($id)->delete();
 
             return redirect()->route('admin.notices.index')
-                ->with('success', 'নোটিফিকেশন সফলভাবে মুছে ফেলা হয়েছে।');
+                ->with('success', 'নোটিশ সফলভাবে মুছে ফেলা হয়েছে।');
         } catch (\Exception $e) {
             return back()
-                ->with('error', 'নোটিফিকেশন মুছে ফেলতে সমস্যা হয়েছে। '.$e->getMessage());
+                ->with('error', 'নোটিশ মুছে ফেলতে সমস্যা হয়েছে। '.$e->getMessage());
         }
     }
 

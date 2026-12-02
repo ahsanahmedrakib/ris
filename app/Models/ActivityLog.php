@@ -13,6 +13,7 @@ class ActivityLog extends Model
         'user_name',
         'action',
         'subject_type',
+        'table_name',
         'subject_id',
         'description',
         'properties',

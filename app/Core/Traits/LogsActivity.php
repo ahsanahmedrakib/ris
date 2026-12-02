@@ -91,6 +91,7 @@ trait LogsActivity
             'user_name' => $user->name,
             'action' => $action,
             'subject_type' => get_class($model),
+            'table_name' => $model->getTable(),
             'subject_id' => $model->getKey(),
             'description' => self::activityDescription($model, $action),
             'properties' => $action === 'update' ? self::redactedChanges($model) : null,

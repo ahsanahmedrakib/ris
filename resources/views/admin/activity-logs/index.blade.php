@@ -85,6 +85,7 @@
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">ক্রমিক</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">ইউজার</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">অ্যাকশন</th>
+                            <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">টেবিল</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">বিবরণ</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">আইপি ঠিকানা</th>
                             <th class="text-left px-4 py-3.5 font-medium text-white whitespace-nowrap">সময়</th>
@@ -127,6 +128,11 @@
                                             class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">{{ $log->action }}</span>
                                     @endif
                                 </td>
+                                <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                                        {{ $log->table_name ?? '-' }}
+                                    </span>
+                                </td>
                                 <td class="px-4 py-3 text-gray-600">{{ $log->description }}</td>
                                 <td class="px-4 py-3 text-gray-500 whitespace-nowrap">{{ $log->ip_address ?? '-' }}</td>
                                 <td class="px-4 py-3 text-gray-500 whitespace-nowrap">
@@ -134,7 +140,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-5 py-12 text-center">
+                                <td colspan="7" class="px-5 py-12 text-center">
                                     <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
