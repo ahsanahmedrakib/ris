@@ -154,7 +154,7 @@
                                     ['label' => 'স্কুলের সুবিধা', 'route' => 'academic.facilities'],
                                 ],
                             ],
-                            ...($scholarshipOpen ? [['label' => 'মেধাবৃত্তি', 'route' => 'scholarship']] : []),
+                            ...$scholarshipOpen ? [['label' => 'মেধাবৃত্তি', 'route' => 'scholarship']] : [],
                             ['label' => 'নোটিশ', 'route' => 'notices'],
                             ['label' => 'শিক্ষক', 'route' => 'teachers'],
                             ['label' => 'গ্যালারি', 'route' => 'gallery'],
@@ -189,7 +189,7 @@
                                     x-transition:leave-end="opacity-0 scale-95"
                                     class="absolute left-0 mt-1 w-64 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
                                     @foreach ($item['children'] as $child)
-                                        @if (! empty($child['auth']) && ! auth()->check())
+                                        @if (!empty($child['auth']) && !auth()->check())
                                             @continue
                                         @endif
                                         <a href="{{ route($child['route']) }}"
@@ -253,7 +253,7 @@
                         <div class="space-y-0.5">
                             <div class="px-4 py-2.5 text-sm font-medium text-ris-primary">{{ $item['label'] }}</div>
                             @foreach ($item['children'] as $child)
-                                @if (! empty($child['auth']) && ! auth()->check())
+                                @if (!empty($child['auth']) && !auth()->check())
                                     @continue
                                 @endif
                                 <a href="{{ route($child['route']) }}"
@@ -317,27 +317,72 @@
                     </div>
                     <p class="text-sm leading-relaxed text-gray-400">
                         রেশমা ইন্টারন্যাশনাল স্কুল শিক্ষার মাধ্যমে আলোকিত ভবিষ্যত গড়ে তোলার প্রতিশ্রুতিবদ্ধ। আমরা
-                        আমাদের ছাত্রদের সর্বোত্তম শিক্ষা প্রদান করি যাতে তারা আগামীর নেতৃত্ব হতে পারে।
+                        আমাদের ছাত্র-ছাত্রীদের সর্বোত্তম শিক্ষা প্রদান করি যাতে তারা আগামীর নেতৃত্ব হতে পারে।
                     </p>
                 </div>
 
-                {{-- Column 2: Quick Links --}}
-                <div>
-                    <h3 class="font-heading font-semibold text-white text-lg mb-5">দ্রুত লিঙ্ক</h3>
-                    <ul class="space-y-2.5">
-                        <li><a href="{{ route('admission') }}"
-                                class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">ভর্তি</a></li>
-
-                        @if ($scholarshipOpen)
-                            <li><a href="{{ route('scholarship') }}"
-                                    class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">মেধাবৃত্তি</a>
+                {{-- Column 2: Quick Links + Visitor Counter --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
+                    <div>
+                        <h3 class="font-heading font-semibold text-white text-lg mb-5">দ্রুত লিঙ্ক</h3>
+                        <ul class="space-y-2.5">
+                            <li><a href="{{ route('admission') }}"
+                                    class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">ভর্তি</a>
                             </li>
-                        @endif
-                        <li><a href="{{ route('gallery') }}"
-                                class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">গ্যালারি</a>
-                        </li>
 
-                    </ul>
+                            @if ($scholarshipOpen)
+                                <li><a href="{{ route('scholarship') }}"
+                                        class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">মেধাবৃত্তি</a>
+                                </li>
+                            @endif
+                            <li><a href="{{ route('gallery') }}"
+                                    class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">গ্যালারি</a>
+                            </li>
+                            <li><a href="{{ route('notices') }}"
+                                    class="text-sm text-gray-400 hover:text-white hover:pl-1 transition-all">নোটিশ</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    @php
+                        $todayVisitors = \App\Models\Visit::todayUnique();
+                        $totalVisitors = \App\Models\Visit::totalUnique();
+                    @endphp
+                    <div>
+                        <h3 class="font-heading font-semibold text-white text-lg mb-5">দর্শক পরিসংখ্যান</h3>
+                        <div class="flex flex-col gap-3">
+                            <div
+                                class="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+                                <svg class="w-5 h-5 text-ris-light shrink-0" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                                <div class="text-left min-w-0">
+                                    <div class="text-lg font-heading font-bold text-white leading-tight"
+                                        data-count="{{ $todayVisitors }}">
+                                        {{ \App\Models\Visit::toBengali($todayVisitors) }}
+                                    </div>
+                                    <div class="text-xs text-gray-400">আজকের দর্শক</div>
+                                </div>
+                            </div>
+                            <div
+                                class="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+                                <svg class="w-5 h-5 text-ris-light shrink-0" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                                <div class="text-left min-w-0">
+                                    <div class="text-lg font-heading font-bold text-white leading-tight"
+                                        data-count="{{ $totalVisitors }}">
+                                        {{ \App\Models\Visit::toBengali($totalVisitors) }}
+                                    </div>
+                                    <div class="text-xs text-gray-400">মোট দর্শক</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {{-- Column 3: Contact Info --}}
@@ -384,42 +429,6 @@
                                     d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                             </svg>
                         </a>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Visitor Counter --}}
-            @php
-                $todayVisitors = \App\Models\Visit::todayUnique();
-                $totalVisitors = \App\Models\Visit::totalUnique();
-            @endphp
-            <div class="mt-8 grid grid-cols-2 sm:grid-cols-2 max-w-xl mx-auto gap-4">
-                <div
-                    class="flex items-center justify-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
-                    <svg class="w-6 h-6 text-ris-light shrink-0" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    <div class="text-left">
-                        <div class="text-xl font-heading font-bold text-white leading-tight"
-                            data-count="{{ $todayVisitors }}">{{ \App\Models\Visit::toBengali($todayVisitors) }}
-                        </div>
-                        <div class="text-xs text-gray-400">আজকের দর্শক</div>
-                    </div>
-                </div>
-                <div
-                    class="flex items-center justify-center gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
-                    <svg class="w-6 h-6 text-ris-light shrink-0" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    <div class="text-left">
-                        <div class="text-xl font-heading font-bold text-white leading-tight"
-                            data-count="{{ $totalVisitors }}">{{ \App\Models\Visit::toBengali($totalVisitors) }}
-                        </div>
-                        <div class="text-xs text-gray-400">মোট দর্শক</div>
                     </div>
                 </div>
             </div>
@@ -483,11 +492,12 @@
         </template>
     </div>
 
-    {{-- Back to Top --}}
-    <div x-data="{ show: false }" @scroll.window="show = window.scrollY > 400">
+    {{-- Floating Actions --}}
+    <div x-data="{ show: false }" @scroll.window="show = window.scrollY > 400"
+        class="fixed bottom-6 right-4 sm:right-6 z-50 flex flex-col items-center gap-3">
         <button type="button" @click="window.scrollTo({ top: 0, behavior: 'smooth' })" x-show="show" x-cloak
             aria-label="Back to top"
-            class="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full gradient-logo text-white shadow-lg shadow-ris-primary/30 flex items-center justify-center hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-pointer">
+            class="w-11 h-11 rounded-full gradient-logo text-white shadow-lg shadow-ris-primary/30 flex items-center justify-center hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
             </svg>
