@@ -31,6 +31,38 @@ return [
     'name_bn' => 'রেশমা ইন্টারন্যাশনাল স্কুল',
 
     /*
+    | The one host Google should index. Every canonical URL, structured-data
+    | @id and WebSite "url" is built on this host, whichever host the visitor
+    | arrived on: before this existed the canonical was whatever host served
+    | the page, so www.ris.edu.bd and ris.edu.bd each canonicalised to
+    | themselves and Google split the homepage's signals between two copies.
+    |
+    | SEO_URL wins over APP_URL so a staging APP_URL cannot leak into the
+    | production sitemap. SEO_CANONICAL_HOST_REDIRECT turns on the middleware
+    | that 301s the non-canonical www/apex variant to this host; without it
+    | both hosts keep serving 200 responses.
+    |
+    */
+
+    'url' => env('SEO_URL', env('APP_URL')),
+
+    'canonical_host_redirect' => (bool) env('SEO_CANONICAL_HOST_REDIRECT', false),
+
+    /*
+    | The square school emblem used as the favicon, the apple-touch icon and
+    | the "logo" property of the School structured data. Google only accepts
+    | favicons whose side is a multiple of 48px, and it reads the logo out of
+    | this same file for the knowledge panel, so one square source is sliced
+    | into every size instead of pointing search engines at the wide header
+    | logo (854x292), which cropped to a blurry sliver in results.
+    |
+    */
+
+    'logo' => 'favicon-512x512.png',
+
+    'theme_color' => '#a31c42',
+
+    /*
     | Keyword variants of the same school. These are not stuffed into the page;
     | they exist so a search for a misspelling, an old spelling or a
     | transliteration still finds the school.
@@ -39,6 +71,7 @@ return [
 
     'aliases' => [
         'Resma International School',
+        'RIS',
         'Resma International School Gopalganj',
         'Resma International School Bangladesh',
         'RIS Gopalganj',
@@ -158,6 +191,10 @@ return [
 
     'og_image' => 'assets/og-image.jpg',
 
+    'og_image_width' => 1200,
+
+    'og_image_height' => 630,
+
     'og_image_alt' => 'Resma International School, Gopalganj',
 
     'twitter_site' => null,
@@ -195,7 +232,7 @@ return [
 
         'home' => [
             'title' => 'রেশমা ইন্টারন্যাশনাল স্কুল - Resma International School',
-            'description' => 'Resma International School is a school in Gopalganj offering admission from nursery to secondary level, merit scholarships, a digital classroom and a science laboratory.',
+            'description' => 'Resma International School, Gopalganj — admission from nursery to secondary, merit scholarships, digital classrooms and a science laboratory.',
             'breadcrumbs' => [],
         ],
 
@@ -207,13 +244,13 @@ return [
 
         'admission' => [
             'title' => 'ভর্তি । Admission | Resma International School',
-            'description' => 'Apply for admission to Resma International School, Gopalganj. Fill the online admission form, see the required documents and class-wise fees for the 2026 academic year.',
+            'description' => 'Apply for admission to Resma International School, Gopalganj. Online admission form, required documents and class-wise fees for 2026.',
             'breadcrumbs' => ['Admission'],
         ],
 
         'scholarship' => [
             'title' => 'মেধাবৃত্তি । Merit Scholarship | Resma International School',
-            'description' => 'Apply for the merit scholarship at Resma International School, Gopalganj. Open to meritorious and financially disadvantaged students. Online registration, no cost.',
+            'description' => 'Merit scholarship at Resma International School, Gopalganj, for meritorious and financially disadvantaged students. Online registration, free.',
             'breadcrumbs' => ['Scholarship'],
         ],
 

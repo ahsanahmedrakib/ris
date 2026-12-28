@@ -68,6 +68,51 @@ class Seo implements Htmlable
     }
 
     /**
+     * The canonical site root, without a trailing slash: "https://ris.edu.bd".
+     *
+     * Every @id, WebSite url and canonical link hangs off this one value, so
+     * the host Google indexes is decided in config/seo.php rather than by
+     * whichever host (www or apex) happened to serve the request. Falls back
+     * to the request's own root when no SEO_URL/APP_URL is configured.
+     */
+    public static function siteUrl(): string
+    {
+        $url = (string) (config('seo.url') ?: url('/'));
+
+        return rtrim($url, '/');
+    }
+
+    /**
+     * Rewrites a generated URL onto the canonical host, keeping its path.
+     * A controller handing over route('home') on a www visit would otherwise
+     * canonicalise the homepage to www while the apex copy canonicalised to
+     * itself, and Google would treat them as two different pages.
+     */
+    protected static function onCanonicalHost(string $url): string
+    {
+        $base = self::siteUrl();
+        $parts = parse_url($base);
+        $host = $parts['host'] ?? null;
+
+        if ($host === null || $host === '') {
+            return $url;
+        }
+
+        $scheme = $parts['scheme'] ?? 'https';
+        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+        $path = parse_url($url, PHP_URL_PATH) ?: '';
+
+        // The homepage root is spelled without a trailing slash everywhere
+        // else (route('home'), the sitemap, the WebSite url), so the root
+        // path is dropped rather than canonicalising to a second spelling.
+        if ($path === '/') {
+            $path = '';
+        }
+
+        return $scheme.'://'.$host.$port.$path;
+    }
+
+    /**
      * Builds the metadata for whichever page is being rendered, from the entry
      * in config/seo.php that matches the current route.
      *
@@ -288,8 +333,9 @@ class Seo implements Htmlable
     {
         // The absolute form matters: a relative canonical is resolved against
         // whatever the current host happens to be, which includes preview
-        // deployments and http origins.
-        return $this->canonical ?: url()->current();
+        // deployments and http origins. The canonical host is then forced, so
+        // a www visit and an apex visit of the same page emit one canonical.
+        return self::onCanonicalHost($this->canonical ?: url()->current());
     }
 
     public function imageUrl(): string
@@ -300,9 +346,18 @@ class Seo implements Htmlable
             return '';
         }
 
-        return Str::startsWith($image, ['http://', 'https://', '//'])
+        $url = Str::startsWith($image, ['http://', 'https://', '//'])
             ? $image
             : asset($image);
+
+        return self::onCanonicalHost($url);
+    }
+
+    protected function defaultImageUrl(): string
+    {
+        $image = (string) config('seo.og_image', '');
+
+        return $image === '' ? '' : self::onCanonicalHost(asset($image));
     }
 
     public function imageAlt(): string
@@ -342,18 +397,27 @@ class Seo implements Htmlable
         $tags[] = '<meta property="og:title" content="'.e($this->title()).'">';
         $tags[] = '<meta property="og:description" content="'.e($description).'">';
         $tags[] = '<meta property="og:url" content="'.e($canonical).'">';
-        $tags[] = '<meta property="og:locale" content="'.e(str_replace('_', '-', (string) config('seo.locale'))).'">';
+        // Open Graph locale uses an underscore ("bn_BD"); the hyphenated form
+        // is for the html lang attribute and og:locale readers reject it.
+        $tags[] = '<meta property="og:locale" content="'.e((string) config('seo.locale')).'">';
 
         $alternateLocale = config('seo.locale_alternate');
         if ($alternateLocale) {
-            $tags[] = '<meta property="og:locale:alternate" content="'.e(str_replace('_', '-', (string) $alternateLocale)).'">';
+            $tags[] = '<meta property="og:locale:alternate" content="'.e((string) $alternateLocale).'">';
         }
 
         if ($image !== '') {
             $tags[] = '<meta property="og:image" content="'.e($image).'">';
             $tags[] = '<meta property="og:image:alt" content="'.e($this->imageAlt()).'">';
-            $tags[] = '<meta property="og:image:width" content="1200">';
-            $tags[] = '<meta property="og:image:height" content="630">';
+
+            // Dimensions are only true for the default preview image, whose
+            // real size is configured. A notice's own image is a different
+            // size, and claiming 1200x630 for it teaches scrapers to crop it
+            // wrongly, so per-page images carry no declared dimensions.
+            if ($image === $this->defaultImageUrl() && config('seo.og_image_width') && config('seo.og_image_height')) {
+                $tags[] = '<meta property="og:image:width" content="'.(int) config('seo.og_image_width').'">';
+                $tags[] = '<meta property="og:image:height" content="'.(int) config('seo.og_image_height').'">';
+            }
         }
 
         $tags[] = '<meta name="twitter:card" content="'.($image !== '' ? 'summary_large_image' : 'summary').'">';
@@ -420,9 +484,15 @@ class Seo implements Htmlable
         $graphs = [];
 
         if ($nested !== [] || $this->breadcrumbs !== []) {
+            // The breadcrumb builder returns a standalone document, but inside
+            // a @graph the context belongs to the graph alone; a nested
+            // "@context" is invalid and strict validators flag the page.
+            $breadcrumb = $this->breadcrumbNode();
+            unset($breadcrumb['@context']);
+
             $graphs[] = [
                 '@context' => 'https://schema.org',
-                '@graph' => array_values(array_merge($nested, array_filter([$this->breadcrumbNode()]))),
+                '@graph' => array_values(array_merge($nested, array_filter([$breadcrumb]))),
             ];
         }
 
@@ -496,12 +566,24 @@ class Seo implements Htmlable
         $geo = (array) config('seo.geo');
         $statistic = SchoolStatistic::first();
 
+        $logoUrl = self::onCanonicalHost(asset((string) config('seo.logo', 'favicon-512x512.png')));
+
         $node = [
             '@type' => config('seo.type', 'School'),
-            '@id' => url('/').'#school',
+            '@id' => self::siteUrl().'#school',
             'name' => config('seo.name'),
-            'alternateName' => config('seo.name_bn'),
-            'url' => url('/'),
+            'alternateName' => array_values(array_filter([
+                config('seo.name_bn'),
+                'RIS',
+            ])),
+            'url' => self::siteUrl(),
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => $logoUrl,
+                'width' => 512,
+                'height' => 512,
+            ],
+            'image' => $logoUrl,
             'description' => 'Resma International School is a school in Gopalganj, Bangladesh, offering admission, merit scholarships, a digital classroom and a science laboratory for students from nursery to secondary level.',
             'telephone' => config('seo.phone'),
             'email' => config('seo.email'),
@@ -515,8 +597,10 @@ class Seo implements Htmlable
             ],
             'geo' => [
                 '@type' => 'GeoCoordinates',
-                'latitude' => $geo['latitude'] ?? null,
-                'longitude' => $geo['longitude'] ?? null,
+                // Rounded: an unrounded float encodes as 23.85549999999…,
+                // which is a different place and a sloppy structured-data signal.
+                'latitude' => isset($geo['latitude']) ? round((float) $geo['latitude'], 6) : null,
+                'longitude' => isset($geo['longitude']) ? round((float) $geo['longitude'], 6) : null,
             ],
             'priceRange' => config('seo.price_range'),
             'areaServed' => [
@@ -533,6 +617,10 @@ class Seo implements Htmlable
                 '@type' => 'QuantitativeValue',
                 'value' => $statistic->total_students,
             ];
+
+            if (! empty($statistic->founding_year)) {
+                $node['foundingDate'] = (string) $statistic->founding_year;
+            }
         }
 
         $socials = array_filter((array) config('seo.social'));
@@ -553,12 +641,21 @@ class Seo implements Htmlable
     {
         return [
             '@type' => 'WebSite',
-            '@id' => url('/').'#website',
-            'url' => url('/'),
+            '@id' => self::siteUrl().'#website',
+            // Google shows this name (not the domain, not the <title>) above
+            // the result link, so "url" must be the canonical homepage exactly
+            // as the canonical link and the sitemap spell it.
+            'url' => self::siteUrl(),
             'name' => config('seo.name'),
-            'alternateName' => config('seo.name_bn'),
+            // Every spelling people search by. Google matches the displayed
+            // name against these, so a Bengali-only alternate left the English
+            // name above the link with no structured-data backing.
+            'alternateName' => array_values(array_unique(array_filter([
+                config('seo.name_bn'),
+                ...array_slice((array) config('seo.aliases', []), 0, 3),
+            ]))),
             'inLanguage' => 'bn-BD',
-            'publisher' => ['@id' => url('/').'#school'],
+            'publisher' => ['@id' => self::siteUrl().'#school'],
         ];
     }
 }

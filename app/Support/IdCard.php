@@ -22,14 +22,14 @@ class IdCard
         $isStudent = $holder instanceof Student;
 
         $photo = $isStudent ? $holder->user?->avatar : $holder->student_photo;
-        $name = $isStudent ? ($holder->user?->name ?? '-') : ($holder->student_name_bn ?: ($holder->student_name_en ?: '-'));
+        $name = $isStudent ? ($holder->user?->name ?? '') : ($holder->student_name_bn ?: ($holder->student_name_en ?: ''));
         $profileUrl = $isStudent ? route('student.profile', $holder) : route('admission.pdf', $holder->pdf_token);
 
         return view('id-card.card', [
             'photoUrl' => $photo ? Media::images()->url($photo) : null,
             'photoFallback' => mb_substr($isStudent ? ($holder->user?->name ?? 'ছ') : ($holder->student_name_bn ?: 'ছ'), 0, 1),
             'name' => $name,
-            'className' => $isStudent ? ($holder->classRoom?->name ?? '-') : ($holder->class_label),
+            'className' => $isStudent ? ($holder->classRoom?->name ?? '') : ($holder->class_label === '-' ? '' : $holder->class_label),
             'section' => $holder->section,
             'rollNo' => $holder->roll_no,
             'dob' => $isStudent ? $holder->date_of_birth : $holder->dob,

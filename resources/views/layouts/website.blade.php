@@ -5,8 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
+    {{-- Square emblem icons. Google only accepts a favicon whose side is a
+         multiple of 48px and shows the 48px cut in search results, so the
+         old single 250px .ico (and the wide 854x292 header logo used as the
+         apple-touch icon) both rendered as an unclear blur. The crest is
+         sliced from logo-small.png at every size these links declare. --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    <meta name="theme-color" content="{{ config('seo.theme_color', '#a31c42') }}">
 
     {{-- Every public page gets its metadata from config/seo.php through the Seo
          object, so no page can ship without a title, a description and a

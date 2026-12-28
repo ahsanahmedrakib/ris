@@ -44,9 +44,9 @@
                 <div class="h-0.5 flex-1 bg-pink-700"></div>
             </div>
             <p class="text-[10px] text-gray-600 text-center mt-1">
-                ভর্তি নং: <span class="font-bold text-xs">{{ $admission->admission_no ?? '—' }}</span>
+                ভর্তি নং: <span class="font-bold text-xs">{{ $admission->admission_no }}</span>
                 &nbsp;|&nbsp; আবেদনের তারিখ:
-                {{ $admission->created_at->format('d/m/Y') }}
+                {{ $admission->created_at?->format('d/m/Y') }}
                 &nbsp;|&nbsp; স্ট্যাটাস:
                 <span
                     class="font-bold">{{ isset($statuses[$admission->status]) ? $statuses[$admission->status] : $admission->status }}</span>
@@ -62,7 +62,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">শিক্ষাবর্ষ</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->academic_year ?? '-' }}</div>
+                            {{ $admission->academic_year }}</div>
                     </div>
                 </div>
                 <div>
@@ -70,7 +70,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">শ্রেণি</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->class_label }}</div>
+                            {{ $admission->class_label === '-' ? '' : $admission->class_label }}</div>
                     </div>
                 </div>
                 <div>
@@ -78,7 +78,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ব্যাচ</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->batch_label }}</div>
+                            {{ $admission->batch_label === '-' ? '' : $admission->batch_label }}</div>
                     </div>
                 </div>
                 <div>
@@ -86,7 +86,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">রোল নং</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->roll_no ?? '-' }}</div>
+                            {{ $admission->roll_no }}</div>
                     </div>
                 </div>
                 <div>
@@ -94,7 +94,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">সেকশন</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->section ?? '-' }}</div>
+                            {{ $admission->section }}</div>
                     </div>
                 </div>
                 <div>
@@ -102,7 +102,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ভর্তির তারিখ</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->admission_date?->format('d/m/Y') ?? '-' }}</div>
+                            {{ $admission->admission_date?->format('d/m/Y') }}</div>
                     </div>
                 </div>
                 <div>
@@ -110,7 +110,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ফরম সংগ্রহ</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->form_collect_date?->format('d/m/Y') ?? '-' }}</div>
+                            {{ $admission->form_collect_date?->format('d/m/Y') }}</div>
                     </div>
                 </div>
                 <div>
@@ -118,7 +118,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ফরম জমা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->form_submit_date?->format('d/m/Y') ?? '-' }}</div>
+                            {{ $admission->form_submit_date?->format('d/m/Y') }}</div>
                     </div>
                 </div>
             </div>
@@ -143,7 +143,7 @@
                             অক্ষরে)</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center uppercase">
-                            {{ $admission->student_name_en ?? '-' }}</div>
+                            {{ $admission->student_name_en }}</div>
                     </div>
                 </div>
                 <div class="col-span-2 flex gap-5">
@@ -152,7 +152,7 @@
                             <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">জন্ম তারিখ</span>
                             <div
                                 class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                                {{ $admission->dob?->format('d/m/Y') ?? '-' }}</div>
+                                {{ $admission->dob?->format('d/m/Y') }}</div>
                         </div>
                     </div>
                     <div class="flex-1">
@@ -160,7 +160,7 @@
                             <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">বয়স</span>
                             <div
                                 class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                                {{ $admission->age ?? '-' }}</div>
+                                {{ $admission->age }}</div>
                         </div>
                     </div>
                     <div class="flex-1">
@@ -168,7 +168,7 @@
                             <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ব্লাড গ্রুপ</span>
                             <div
                                 class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                                {{ $admission->blood_group ?? '-' }}</div>
+                                {{ $admission->blood_group }}</div>
                         </div>
                     </div>
                 </div>
@@ -177,7 +177,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">জাতীয়তা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->nationality ?? '-' }}</div>
+                            {{ $admission->nationality }}</div>
                     </div>
                 </div>
                 <div>
@@ -185,7 +185,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ধর্ম</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->religion ?? '-' }}</div>
+                            {{ $admission->religion }}</div>
                     </div>
                 </div>
                 <div>
@@ -209,7 +209,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">পিতার নাম (ইংরেজি)</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center uppercase">
-                            {{ $admission->father_name_en ?? '-' }}</div>
+                            {{ $admission->father_name_en }}</div>
                     </div>
                 </div>
                 <div>
@@ -217,7 +217,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">মাতার নাম (ইংরেজি)</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center uppercase">
-                            {{ $admission->mother_name_en ?? '-' }}</div>
+                            {{ $admission->mother_name_en }}</div>
                     </div>
                 </div>
                 <div>
@@ -225,7 +225,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">পিতার পেশা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->father_occupation ?? '-' }}</div>
+                            {{ $admission->father_occupation }}</div>
                     </div>
                 </div>
                 <div>
@@ -233,7 +233,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">মাতার পেশা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->mother_occupation ?? '-' }}</div>
+                            {{ $admission->mother_occupation }}</div>
                     </div>
                 </div>
             </div>
@@ -248,7 +248,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">বর্তমান ঠিকানা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->present_address ?? '-' }}</div>
+                            {{ $admission->present_address }}</div>
                     </div>
                 </div>
                 <div class="col-span-2">
@@ -256,7 +256,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">স্থায়ী ঠিকানা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->permanent_address ?? '-' }}</div>
+                            {{ $admission->permanent_address }}</div>
                     </div>
                 </div>
                 <div>
@@ -264,7 +264,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ফোন/মোবাইল</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->phone ?? '-' }}</div>
+                            {{ $admission->phone }}</div>
                     </div>
                 </div>
                 <div>
@@ -272,7 +272,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ই-মেইল</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->email ?? '-' }}</div>
+                            {{ $admission->email }}</div>
                     </div>
                 </div>
                 <div class="col-span-2">
@@ -281,7 +281,7 @@
                             ফোন</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->emergency_contact ?? '-' }}</div>
+                            {{ $admission->emergency_contact }}</div>
                     </div>
                 </div>
             </div>
@@ -297,7 +297,7 @@
                             নাম</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->legal_guardian_name ?? '-' }}</div>
+                            {{ $admission->legal_guardian_name }}</div>
                     </div>
                 </div>
                 <div>
@@ -305,7 +305,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">পেশা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->legal_guardian_occupation ?? '-' }}</div>
+                            {{ $admission->legal_guardian_occupation }}</div>
                     </div>
                 </div>
                 <div>
@@ -313,7 +313,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">সম্পর্ক</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->legal_guardian_relation ?? '-' }}</div>
+                            {{ $admission->legal_guardian_relation }}</div>
                     </div>
                 </div>
                 <div class="col-span-2">
@@ -321,7 +321,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ঠিকানা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->legal_guardian_address ?? '-' }}</div>
+                            {{ $admission->legal_guardian_address }}</div>
                     </div>
                 </div>
                 <div class="col-span-2">
@@ -330,7 +330,7 @@
                             নাম</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->local_guardian_name ?? '-' }}</div>
+                            {{ $admission->local_guardian_name }}</div>
                     </div>
                 </div>
                 <div>
@@ -338,7 +338,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">পেশা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->local_guardian_occupation ?? '-' }}</div>
+                            {{ $admission->local_guardian_occupation }}</div>
                     </div>
                 </div>
                 <div>
@@ -346,7 +346,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">সম্পর্ক</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->local_guardian_relation ?? '-' }}</div>
+                            {{ $admission->local_guardian_relation }}</div>
                     </div>
                 </div>
                 <div class="col-span-2">
@@ -354,7 +354,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ফোন</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->local_guardian_phone ?? '-' }}</div>
+                            {{ $admission->local_guardian_phone }}</div>
                     </div>
                 </div>
                 <div class="col-span-2">
@@ -362,7 +362,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ঠিকানা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->local_guardian_address ?? '-' }}</div>
+                            {{ $admission->local_guardian_address }}</div>
                     </div>
                 </div>
             </div>
@@ -378,7 +378,7 @@
                             নাম</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->prev_school_name ?? '-' }}</div>
+                            {{ $admission->prev_school_name }}</div>
                     </div>
                 </div>
                 <div class="col-span-2">
@@ -387,7 +387,7 @@
                             ঠিকানা</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->prev_school_address ?? '-' }}</div>
+                            {{ $admission->prev_school_address }}</div>
                     </div>
                 </div>
                 <div>
@@ -395,7 +395,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">শ্রেণির রোল নং</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->prev_roll_no ?? '-' }}</div>
+                            {{ $admission->prev_roll_no }}</div>
                     </div>
                 </div>
                 <div>
@@ -404,7 +404,7 @@
                             নম্বর</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->prev_marks ?? '-' }}</div>
+                            {{ $admission->prev_marks }}</div>
                     </div>
                 </div>
             </div>
@@ -419,7 +419,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">রেফারেন্স</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->reference ?? '-' }}</div>
+                            {{ $admission->reference }}</div>
                     </div>
                 </div>
                 <div>
@@ -427,7 +427,7 @@
                         <span class="font-medium text-[12px] text-gray-700 whitespace-nowrap">ফোন/মোবাইল</span>
                         <div
                             class="border-b border-black grow ml-1.5 pb-px pl-1 font-bold text-sm leading-tight text-center">
-                            {{ $admission->reference_phone ?? '-' }}</div>
+                            {{ $admission->reference_phone }}</div>
                     </div>
                 </div>
             </div>
@@ -478,7 +478,7 @@
         </div>
 
         <p class="text-xs text-gray-600 text-center -mt-2 mb-4">
-            ভর্তি নং: <span class="font-bold text-sm">{{ $admission->admission_no ?? '—' }}</span>
+            ভর্তি নং: <span class="font-bold text-sm">{{ $admission->admission_no }}</span>
         </p>
 
         {{-- Section block: স্মারক বিবরণ --}}
@@ -498,7 +498,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">শিক্ষাবর্ষ</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->academic_year ?? '-' }}</div>
+                            {{ $admission->academic_year }}</div>
                     </div>
                 </div>
                 <div>
@@ -506,7 +506,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">শ্রেণি</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->class_label }}</div>
+                            {{ $admission->class_label === '-' ? '' : $admission->class_label }}</div>
                     </div>
                 </div>
                 <div>
@@ -514,7 +514,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">ব্যাচ</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->batch_label }}</div>
+                            {{ $admission->batch_label === '-' ? '' : $admission->batch_label }}</div>
                     </div>
                 </div>
                 <div>
@@ -522,7 +522,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">রোল নং</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->roll_no ?? '-' }}</div>
+                            {{ $admission->roll_no }}</div>
                     </div>
                 </div>
                 <div>
@@ -530,7 +530,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">সেকশন</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->section ?? '-' }}</div>
+                            {{ $admission->section }}</div>
                     </div>
                 </div>
                 <div>
@@ -538,7 +538,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">ভর্তির তারিখ</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->admission_date?->format('d/m/Y') ?? '-' }}</div>
+                            {{ $admission->admission_date?->format('d/m/Y') }}</div>
                     </div>
                 </div>
                 <div>
@@ -546,7 +546,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">রেফারেন্স</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->reference ?? '-' }}</div>
+                            {{ $admission->reference }}</div>
                     </div>
                 </div>
                 <div>
@@ -554,7 +554,7 @@
                         <span class="font-medium text-[13px] text-gray-700 whitespace-nowrap">ফোন/মোবাইল</span>
                         <div
                             class="border-b-2 border-black grow ml-2 pb-0.5 pl-1 font-bold text-lg leading-tight text-center">
-                            {{ $admission->reference_phone ?? '-' }}</div>
+                            {{ $admission->reference_phone }}</div>
                     </div>
                 </div>
             </div>

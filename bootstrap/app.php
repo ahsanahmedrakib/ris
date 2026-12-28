@@ -6,6 +6,7 @@ use App\Core\Http\Middleware\ForceJsonResponse;
 use App\Core\Http\Middleware\SecurityHeaders;
 use App\Core\Http\Middleware\TrackVisitor;
 use App\Http\Middleware\ConvertRedirectsToJson;
+use App\Http\Middleware\RedirectToCanonicalHost;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
+            RedirectToCanonicalHost::class,
             ConvertRedirectsToJson::class,
             EnsureUserIsCurrent::class,
             SecurityHeaders::class,

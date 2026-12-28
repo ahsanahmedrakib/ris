@@ -208,12 +208,12 @@
                     <div class="flex items-end flex-1">
                         <span class="font-bold whitespace-nowrap">শ্রেণিঃ</span>
                         <div class="border-b-2 border-black grow ml-2 text-xl font-bold text-center">
-                            {{ $classes[$registration->class_no] ?? '-' }}</div>
+                            {{ $classes[$registration->class_no] ?? '' }}</div>
                     </div>
                     <div class="flex items-end flex-1">
                         <span class="font-bold whitespace-nowrap">রোল নং</span>
                         <div class="border-b-2 border-black grow ml-2 text-xl font-bold text-center">
-                            {{ $registration->roll_no ?? '-' }}</div>
+                            {{ $registration->roll_no ?? '' }}</div>
                     </div>
                     <div class="flex items-end flex-1">
                         <span class="font-bold whitespace-nowrap">মোবাইল নং</span>
@@ -266,12 +266,12 @@
                     <div class="flex items-end flex-1">
                         <span class="font-bold whitespace-nowrap">শ্রেণিঃ</span>
                         <div class="border-b-2 border-black grow ml-2 text-xl font-bold text-center">
-                            {{ $classes[$registration->class_no] ?? '-' }}</div>
+                            {{ $classes[$registration->class_no] ?? '' }}</div>
                     </div>
                     <div class="flex items-end flex-1">
                         <span class="font-bold whitespace-nowrap">রোল নং</span>
                         <div class="border-b-2 border-black grow ml-2 text-xl font-bold text-center">
-                            {{ $registration->roll_no ?? '-' }}</div>
+                            {{ $registration->roll_no ?? '' }}</div>
                     </div>
                 </div>
             </div>

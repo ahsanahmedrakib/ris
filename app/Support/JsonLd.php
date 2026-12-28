@@ -129,8 +129,8 @@ class JsonLd
             'headline' => $headline,
             'description' => Seo::excerpt($body),
             'inLanguage' => 'bn-BD',
-            'isPartOf' => ['@id' => url('/').'#website'],
-            'publisher' => ['@id' => url('/').'#school'],
+            'isPartOf' => ['@id' => Seo::siteUrl().'#website'],
+            'publisher' => ['@id' => Seo::siteUrl().'#school'],
             'datePublished' => $publishedAt,
             'image' => $image,
         ];
@@ -150,7 +150,7 @@ class JsonLd
             'name' => 'Secondary School Education',
             'description' => 'Nursery to secondary education at Resma International School, Gopalganj.',
             'inLanguage' => 'bn-BD',
-            'provider' => ['@id' => url('/').'#school'],
+            'provider' => ['@id' => Seo::siteUrl().'#school'],
             'hasCourseInstance' => [
                 [
                     '@type' => 'CourseInstance',
@@ -174,7 +174,7 @@ class JsonLd
             'url' => route('contact'),
             'name' => 'Contact Resma International School, Gopalganj',
             'inLanguage' => 'bn-BD',
-            'about' => ['@id' => url('/').'#school'],
+            'about' => ['@id' => Seo::siteUrl().'#school'],
         ];
     }
 
@@ -195,7 +195,7 @@ class JsonLd
             'name' => $name,
             'description' => $description,
             'inLanguage' => 'bn-BD',
-            'isPartOf' => ['@id' => url('/').'#website'],
+            'isPartOf' => ['@id' => Seo::siteUrl().'#website'],
         ];
 
         if ($itemUrls !== []) {

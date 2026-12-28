@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Support\Seo;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,15 @@ class SeoServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // In production every generated link (routes, assets, canonicals) is
+        // pinned to the canonical host, so a page served from the www variant
+        // still links internally to the apex host Google indexes. Locally the
+        // forced root would point links at whatever APP_URL says while the
+        // developer browses a different port, so it stays production-only.
+        if (app()->environment('production') && config('seo.url')) {
+            URL::forceRootUrl(rtrim((string) config('seo.url'), '/'));
+        }
+
         ViewFacade::composer('layouts.website', function (View $view): void {
             $seo = $view->getData()['seo'] ?? null;
 

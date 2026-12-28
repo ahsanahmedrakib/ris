@@ -187,15 +187,15 @@
                     </tr>
                     <tr>
                         <td class="k">রোল নং</td>
-                        <td class="v">{{ $rollNo ?? '-' }}</td>
+                        <td class="v">{{ $rollNo }}</td>
                     </tr>
                     <tr>
                         <td class="k">জন্ম</td>
-                        <td class="v">{{ $dob?->format('d/m/Y') ?? '-' }}</td>
+                        <td class="v">{{ $dob?->format('d/m/Y') }}</td>
                     </tr>
                     <tr>
                         <td class="k">রক্ত</td>
-                        <td class="v">{{ $bloodGroup ?? '-' }}</td>
+                        <td class="v">{{ $bloodGroup }}</td>
                     </tr>
                 </table>
 

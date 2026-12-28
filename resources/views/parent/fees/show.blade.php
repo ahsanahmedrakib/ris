@@ -71,12 +71,12 @@
                         <div class="flex justify-between items-center py-3 border-b border-gray-100">
                             <span class="text-ris-gray text-sm">ছাত্র/ছাত্রী</span>
                             <span
-                                class="font-medium text-gray-800 text-sm">{{ $invoice->student->name ?? ($child->name ?? '—') }}</span>
+                                class="font-medium text-gray-800 text-sm">{{ $invoice->student->name ?? ($child->name ?? '') }}</span>
                         </div>
                         <div class="flex justify-between items-center py-3 border-b border-gray-100">
                             <span class="text-ris-gray text-sm">শ্রেণি</span>
                             <span
-                                class="font-medium text-gray-800 text-sm">{{ $invoice->student->class->name ?? ($child->class->name ?? '—') }}</span>
+                                class="font-medium text-gray-800 text-sm">{{ $invoice->student->class->name ?? ($child->class->name ?? '') }}</span>
                         </div>
                         <div class="flex justify-between items-center py-3 border-b border-gray-100">
                             <span class="text-ris-gray text-sm">ইনভয়েস নং</span>
@@ -86,17 +86,17 @@
                         <div class="flex justify-between items-center py-3 border-b border-gray-100">
                             <span class="text-ris-gray text-sm">ইনভয়েস তারিখ</span>
                             <span
-                                class="font-medium text-gray-800 text-sm">{{ isset($invoice->date) ? \Carbon\Carbon::parse($invoice->date)->format('d M, Y') : '—' }}</span>
+                                class="font-medium text-gray-800 text-sm">{{ isset($invoice->date) ? \Carbon\Carbon::parse($invoice->date)->format('d M, Y') : '' }}</span>
                         </div>
                         <div class="flex justify-between items-center py-3 border-b border-gray-100">
                             <span class="text-ris-gray text-sm">শেষ তারিখ</span>
                             <span
-                                class="font-medium text-gray-800 text-sm">{{ isset($invoice->due_date) ? \Carbon\Carbon::parse($invoice->due_date)->format('d M, Y') : '—' }}</span>
+                                class="font-medium text-gray-800 text-sm">{{ isset($invoice->due_date) ? \Carbon\Carbon::parse($invoice->due_date)->format('d M, Y') : '' }}</span>
                         </div>
                         <div class="flex justify-between items-center py-3 border-b border-gray-100">
                             <span class="text-ris-gray text-sm">ফি ধরন</span>
                             <span
-                                class="font-medium text-gray-800 text-sm">{{ $invoice->fee_type ?? ($invoice->description ?? '—') }}</span>
+                                class="font-medium text-gray-800 text-sm">{{ $invoice->fee_type ?? ($invoice->description ?? '') }}</span>
                         </div>
                     </div>
                 </div>
@@ -120,7 +120,7 @@
                                 <tbody>
                                     @foreach ($invoice->items as $item)
                                         <tr class="border-b border-gray-50">
-                                            <td class="py-3 text-gray-800">{{ $item->description ?? ($item->name ?? '—') }}
+                                            <td class="py-3 text-gray-800">{{ $item->description ?? ($item->name ?? '') }}
                                             </td>
                                             <td class="py-3 text-right font-medium text-gray-800">
                                                 ৳{{ number_format($item->amount ?? 0, 2) }}</td>
@@ -177,7 +177,7 @@
                                         <p class="text-sm font-medium text-gray-800">
                                             ৳{{ number_format($payment->amount ?? 0, 2) }}</p>
                                         <p class="text-xs text-ris-gray">
-                                            {{ isset($payment->date) ? \Carbon\Carbon::parse($payment->date)->format('d M, Y') : '—' }}
+                                            {{ isset($payment->date) ? \Carbon\Carbon::parse($payment->date)->format('d M, Y') : '' }}
                                         </p>
                                         @if (isset($payment->method))
                                             <p class="text-xs text-ris-gray">{{ $payment->method }}</p>
