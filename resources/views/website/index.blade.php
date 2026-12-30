@@ -2,6 +2,12 @@
 
 @section('content')
 
+    {{-- The home page is the one page whose heading should be the school
+         itself: Google lists heading elements among its site-name signals,
+         and the brand line in the header is a div rather than a heading.
+         Hidden visually so the hero keeps the page's only visible headline. --}}
+    <h1 class="sr-only">রেশমা ইন্টারন্যাশনাল স্কুল — Resma International School, গোপালগঞ্জ</h1>
+
     {{-- ═══ Hero Banner (green.edu.bd style) ═══ --}}
     <section class="hero-banner-section relative overflow-hidden">
         <div class="swiper hero-swiper animate-fade-in">

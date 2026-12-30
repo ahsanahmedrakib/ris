@@ -50,11 +50,13 @@ return [
 
     /*
     | The square school emblem used as the favicon, the apple-touch icon and
-    | the "logo" property of the School structured data. Google only accepts
-    | favicons whose side is a multiple of 48px, and it reads the logo out of
-    | this same file for the knowledge panel, so one square source is sliced
-    | into every size instead of pointing search engines at the wide header
-    | logo (854x292), which cropped to a blurry sliver in results.
+    | the "logo" property of the School structured data. Google wants a
+    | square favicon larger than 48px and shrinks it to about 16px in a
+    | result, so this is the crest alone rather than the full logo with its
+    | text, which is a blur at that size. It reads the logo out of this same
+    | file for the knowledge panel, so one square source is sliced into every
+    | size instead of pointing search engines at the wide header logo
+    | (854x292), which cropped to a sliver in results.
     |
     */
 

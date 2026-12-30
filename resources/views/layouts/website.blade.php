@@ -5,11 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    {{-- Square emblem icons. Google only accepts a favicon whose side is a
-         multiple of 48px and shows the 48px cut in search results, so the
-         old single 250px .ico (and the wide 854x292 header logo used as the
-         apple-touch icon) both rendered as an unclear blur. The crest is
-         sliced from logo-small.png at every size these links declare. --}}
+    {{-- Square emblem icons. Google wants a square of at least 8x8 (larger
+         than 48x48 recommended), shows one favicon per hostname, and shrinks
+         it to roughly 16px in a result — so every file declared here is the
+         crest alone from logo-small.png, centred with padding. The earlier
+         full logo (crest plus two lines of text) turned into an unreadable
+         red smudge at that size, and the URLs are kept stable because Google
+         caches a favicon address and treats a changing one as a new site. --}}
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('favicon-48x48.png') }}">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('favicon-192x192.png') }}">
